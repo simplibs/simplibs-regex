@@ -7,9 +7,9 @@ helpers, and atomic aliases (anchors, the `.` wildcard, character types and clas
 literals, groups, lookarounds, and quantifiers) that make constructing expressions 
 using the regex DSL clean and intuitive.
 
-## Sub-Package Registry
+## Internal Components Registry
 
-| Sub-Package         | Description                                                                     |
+| Component           | Description                                                                     |
 | :------------------ | :------------------------------------------------------------------------------ |
 | `anchors`           | Zero-width position assertions (`START`, `END`, `WORD_BOUNDARY`, etc.).         |
 | `any_character`     | The `.` wildcard shorthand (`ANY`).                                             |

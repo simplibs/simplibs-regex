@@ -1,11 +1,13 @@
 from typing import Any, NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_character_code_invalid_kind_error(kind: Any) -> NoReturn:
-    """Raise a structured ValidationError when CharacterCodeKind is invalid."""
-    raise ValidationError(
-        error_name="CHAR_CODE_INVALID_KIND",
+    """Raise a structured ParamError when CharacterCodeKind is invalid."""
+    raise ParamError(
+        error_name="REGEX_CHARACTER_CODE_INVALID_KIND_ERROR",
         label="kind",
         value=kind,
         problem=(
@@ -17,7 +19,7 @@ def raise_character_code_invalid_kind_error(kind: Any) -> NoReturn:
             "Provide a valid `CharacterCodeKind` enum member.",
             "Example: CharacterCode(CharacterCodeKind.HEX, 0x41)",
         ),
-        exception=TypeError,
+        exception=(SimplibsRegexError, TypeError),
     )
 
 

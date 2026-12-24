@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_group_reference_invalid_identifier_error(value: str) -> NoReturn:
-    """Raise a structured ValidationError when named group reference is not a valid Python identifier."""
-    raise ValidationError(
-        error_name="GROUP_REFERENCE_INVALID_IDENTIFIER",
+    """Raise a structured ParamError when named group reference is not a valid Python identifier."""
+    raise ParamError(
+        error_name="REGEX_GROUP_REFERENCE_INVALID_IDENTIFIER_ERROR",
         label="id_or_name",
         value=value,
         problem=(
@@ -17,7 +19,7 @@ def raise_group_reference_invalid_identifier_error(value: str) -> NoReturn:
             "Provide a valid identifier string for the group name.",
             "Example: GroupReference('user_id')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

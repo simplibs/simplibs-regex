@@ -12,7 +12,7 @@ _DESIGN_NOTES = """
 ## Purpose
 Provides ergonomic quantifier builder helpers (`OPTIONAL`, `ZERO_OR_MORE`, `BETWEEN`, etc.) built on top of the underlying `Repeat` container.
 
-## Components Registry
+## Internal Components Registry
 
 | Component       | Type   | Description                                           |
 | :-------------- | :----- | :---------------------------------------------------- |

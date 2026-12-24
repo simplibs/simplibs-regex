@@ -14,5 +14,5 @@ Provides structured exception emission helpers for CharacterRange validation.
 | :--------------------------------------------------- | :------- | :------------------------------------------------------------------------------ |
 | `raise_character_range_invalid_boundary_error`       | Function | Emits structured `ParamError` when a range boundary is not a single character.  |
 | `raise_character_range_start_after_end_error`        | Function | Emits structured `ParamError` when range start comes after end.                 |
-| `raise_character_range_no_standalone_pattern_error`  | Function | Emits structured `ValidationError` when CharacterRange is rendered standalone.   |
+| `raise_character_range_no_standalone_pattern_error`  | Function | Emits structured `ParamError` when CharacterRange is rendered standalone.   |
 """

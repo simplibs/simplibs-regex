@@ -18,6 +18,8 @@ def test_digit(subtests):
     assert_pattern(subtests, DIGIT, "\\d", matches=["5"], non_matches=["a", "55"])
 ```
 
+Every error below is also a [`SimplibsRegexError`](README_REGEX_EXCEPTIONS.md).
+
 ---
 
 ## 🧭 Table of Contents
@@ -59,7 +61,7 @@ does not match) the given texts.
 * `None`
 
 **Raises:**
-* `TypeError`: If `pattern_obj` is not a `Regex`, or if `matches` / `non_matches` is a
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): If `pattern_obj` is not a `Regex`, or if `matches` / `non_matches` is a
   bare `str` (it would be iterated character by character), or if `finds` is not a mapping.
 * `AssertionError`: If the rendered pattern differs from `expected_pattern`, a text in
   `matches` does not fully match, a text in `non_matches` does, or a `finds` search returns
@@ -73,15 +75,17 @@ from simplibs.regex.flags.Flag import Flag
 from simplibs.regex.presets.character_types import DIGIT, WORD_CHARACTER
 from simplibs.regex.testing import assert_pattern
 
-# A single term
-assert_pattern(subtests, DIGIT, "\\d", matches=["5"], non_matches=["a", "55"])
+def test_single_terms(subtests):
+    # A single term
+    assert_pattern(subtests, DIGIT, "\\d", matches=["5"], non_matches=["a", "55"])
 
-# With flags
-assert_pattern(
-    subtests, Literal("abc"), "abc",
-    matches=["ABC"],
-    flags=frozenset({Flag.IGNORECASE}),
-)
+    # With flags
+    assert_pattern(
+        subtests, Literal("abc"), "abc",
+        matches=["ABC"],
+        flags=frozenset({Flag.IGNORECASE}),
+    )
+
 
 # A whole catalog
 import pytest
@@ -91,7 +95,7 @@ import pytest
     ("node", "expected", "matches", "non_matches"),
     [
         (DIGIT, "\\d", ["5"], ["a", "55"]),
-        (WORD, "\\w", ["a", "_"], [" ", "-"]),
+        (WORD_CHARACTER, "\\w", ["a", "_"], [" ", "-"]),
     ],
 )
 def test_presets(subtests, node, expected, matches, non_matches):
@@ -140,10 +144,11 @@ lookbehind or lookahead: `(?<=key=).+` can never fully match `"value"`, because 
 precedes it. `finds` asks the right one: *what does a search in this longer text return?*
 
 ```python
-assert_pattern(
-    subtests, LOOKBEHIND(Literal("USD")) + ONE_OR_MORE(DIGIT), "(?<=USD)\\d+",
-    finds={"USD42": "42", "EUR42": None},
-)
+def test_usd_amount(subtests):
+    assert_pattern(
+        subtests, LOOKBEHIND(Literal("USD")) + ONE_OR_MORE(DIGIT), "(?<=USD)\\d+",
+        finds={"USD42": "42", "EUR42": None},
+    )
 ```
 
 * The key is the text to search, the value the substring the search must return (the whole

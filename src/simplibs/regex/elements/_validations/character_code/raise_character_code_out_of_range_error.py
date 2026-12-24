@@ -1,6 +1,8 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
-from simplibs.regex.elements.enums import CharacterCodeKind
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
+from ...enums import CharacterCodeKind
 
 
 def raise_character_code_out_of_range_error(
@@ -9,9 +11,9 @@ def raise_character_code_out_of_range_error(
     low: int,
     high: int,
 ) -> NoReturn:
-    """Raise a structured ValidationError when numeric char code value is out of valid range."""
-    raise ValidationError(
-        error_name="CHAR_CODE_OUT_OF_RANGE",
+    """Raise a structured ParamError when numeric char code value is out of valid range."""
+    raise ParamError(
+        error_name="REGEX_CHARACTER_CODE_OUT_OF_RANGE_ERROR",
         label="value",
         value=value,
         problem=(
@@ -23,7 +25,7 @@ def raise_character_code_out_of_range_error(
             f"Provide a value that fits within the valid range for {kind.name}.",
             f"Example: CharacterCode(CharacterCodeKind.{kind.name}, {low})",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_raw_pattern_empty_error() -> NoReturn:
-    """Raise a structured ValidationError when raw pattern text is empty."""
-    raise ValidationError(
-        error_name="RAW_PATTERN_EMPTY",
+    """Raise a structured ParamError when raw pattern text is empty."""
+    raise ParamError(
+        error_name="REGEX_RAW_PATTERN_EMPTY_ERROR",
         label="text",
         value="",
         problem=(
@@ -17,7 +19,7 @@ def raise_raw_pattern_empty_error() -> NoReturn:
             "Provide a non-empty string containing valid regex syntax.",
             "Example: RawPattern(r'a{2,4}')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

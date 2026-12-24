@@ -1,17 +1,19 @@
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.elements._validations import raise_character_code_invalid_kind_error
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_character_code_invalid_kind_error_contract(subtests) -> None:
+def test_raise_character_code_invalid_kind_error_contract(subtests: Any) -> None:
     invalid_kind = "invalid"
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_character_code_invalid_kind_error,
         invalid_params=(invalid_kind,),
-        exception_type=ValidationError,
-        error_name="CHAR_CODE_INVALID_KIND",
+        exception_type=ParamError,
+        error_name="REGEX_CHARACTER_CODE_INVALID_KIND_ERROR",
         label="kind",
         value=invalid_kind,
         problem=(
@@ -23,6 +25,7 @@ def test_raise_character_code_invalid_kind_error_contract(subtests) -> None:
             "Provide a valid `CharacterCodeKind` enum member.",
             "Example: CharacterCode(CharacterCodeKind.HEX, 0x41)",
         ),
-        exception=TypeError,
+        exception=(SimplibsRegexError, TypeError),
         verbose=False,
     )
+    assert isinstance(exc, TypeError)

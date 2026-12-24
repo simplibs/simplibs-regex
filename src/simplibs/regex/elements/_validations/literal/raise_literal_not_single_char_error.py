@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_literal_not_single_char_error(text: str) -> NoReturn:
-    """Raise a structured ValidationError when a multi-character literal is rendered inside a character class."""
-    raise ValidationError(
-        error_name="LITERAL_NOT_SINGLE_CHAR",
+    """Raise a structured ParamError when a multi-character literal is rendered inside a character class."""
+    raise ParamError(
+        error_name="REGEX_LITERAL_NOT_SINGLE_CHAR_ERROR",
         label="text",
         value=text,
         problem=(
@@ -17,7 +19,7 @@ def raise_literal_not_single_char_error(text: str) -> NoReturn:
             "Ensure the literal contains only one character when used inside a CharacterClass.",
             "Example: CharacterClass(Literal('a'))",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

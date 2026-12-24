@@ -11,5 +11,5 @@ Provides structured exception emission helpers for RawPattern element validation
 
 | Component                      | Type     | Description                                                                     |
 | :----------------------------- | :------- | :------------------------------------------------------------------------------ |
-| `raise_raw_pattern_empty_error`| Function | Emits structured `ValidationError` when raw pattern text is empty.              |
+| `raise_raw_pattern_empty_error`| Function | Emits structured `ParamError` when raw pattern text is empty.              |
 """

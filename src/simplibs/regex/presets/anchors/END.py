@@ -1,17 +1,14 @@
+from typing import Final
 # Outers
-from ...elements.Anchor import Anchor, AnchorKind
+from ...elements import Anchor, AnchorKind
 
 
-END = Anchor(AnchorKind.END)
+END: Final = Anchor(AnchorKind.END)
 """Regex expression matching the end of a line.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the position at the end of a line (`$`), respecting multiline mode.
-    Without MULTILINE it matches at the end of the string and also just
-    before a final newline; use `END_STRING` for the strict end of the text.
+Matches the position at the end of a line (`$`), respecting multiline mode.
+Without MULTILINE it matches at the end of the string and also just
+before a final newline; use `END_STRING` for the strict end of the text.
 
 Example:
     END

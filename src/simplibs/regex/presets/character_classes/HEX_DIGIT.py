@@ -1,14 +1,11 @@
-from ...elements.CharacterClass import CharacterClass
-from ...elements.CharacterRange import CharacterRange
+from typing import Final
+# Outers
+from ...elements import CharacterClass, CharacterRange
 
-HEX_DIGIT = CharacterClass(CharacterRange("0", "9"), CharacterRange("a", "f"), CharacterRange("A", "F"))
+HEX_DIGIT: Final = CharacterClass(CharacterRange("0", "9"), CharacterRange("a", "f"), CharacterRange("A", "F"))
 """Regex expression matching a single hexadecimal digit.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches one hexadecimal digit, case-insensitive by range (`[0-9a-fA-F]`).
+Matches one hexadecimal digit, case-insensitive by range (`[0-9a-fA-F]`).
 
 Example:
     HEX_DIGIT

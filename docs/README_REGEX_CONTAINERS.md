@@ -27,6 +27,8 @@ lookbehind, a scoped-flag group that also tries to be named, a `flags_off` lette
 Python's `re` never allows to be turned off) raises immediately, with a message naming
 exactly what's wrong, rather than surfacing later as a cryptic `re.error`.
 
+Every error below is also a [`SimplibsRegexError`](README_REGEX_EXCEPTIONS.md).
+
 ---
 
 ## 🧭 Table of Contents
@@ -51,6 +53,10 @@ nested `Sequence` passed among its arguments, so `a + b + c` produces one flat
 
 **Parameters:**
 * `*nodes` (*Regex*): One or more nodes. At least one is required.
+
+**Raises:**
+* `ParamError` (`REGEX_CONTAINER_NO_NODES_ERROR`, also a `ValueError`): no node is given.
+* `ParamError` (`REGEX_NODE_NOT_REGEX_ERROR`, also a `TypeError`): an argument is not a `Regex`.
 
 **Example usage:**
 ```python
@@ -79,6 +85,10 @@ construction-time guard and self-flattening behavior as `Sequence`, mirrored for
 
 **Parameters:**
 * `*nodes` (*Regex*): One or more nodes. At least one is required.
+
+**Raises:**
+* `ParamError` (`REGEX_CONTAINER_NO_NODES_ERROR`, also a `ValueError`): no node is given.
+* `ParamError` (`REGEX_NODE_NOT_REGEX_ERROR`, also a `TypeError`): an argument is not a `Regex`.
 
 **Example usage:**
 ```python
@@ -112,6 +122,12 @@ quantifier syntaxes into one mechanism.
   for unbounded. Must be `>= min` if given.
 * `mode` (*RepeatMode*, keyword-only, default `RepeatMode.GREEDY`): `GREEDY`, `LAZY`,
   or `POSSESSIVE` (3.11+).
+
+**Raises:**
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): `inner` is not a `Regex`, `min` or `max` is not an `int` (a `bool` is refused too), or `mode` is not a `RepeatMode`.
+* `ParamError` (`REGEX_REPEAT_MIN_NEGATIVE_ERROR`, also a `ValueError`): `min` is below `0`.
+* `ParamError` (`REGEX_REPEAT_MAX_LESS_THAN_MIN_ERROR`, also a `ValueError`): `max` is below `min`.
+* `ParamError` (`REGEX_REPEAT_INNER_NOT_REPEATABLE_ERROR`, also a `ValueError`): `inner` is a bare `Anchor`.
 
 **Example usage:**
 ```python
@@ -164,12 +180,23 @@ A parenthesized group around `inner` — unifies 6 group syntaxes into one mecha
 * `flags` (*set[Flag] | frozenset[Flag] | None*, keyword-only): Flags scoped to `inner` only.
   Requires `capturing=False`. Mutually exclusive with `name`/`atomic`.
 * `flags_off` (*set[Flag] | frozenset[Flag] | None*, keyword-only): Flags explicitly turned off
-  inside the scope. Requires `flags` to also be given, and may only contain
-  `IGNORECASE`, `MULTILINE`, `DOTALL`, `VERBOSE` — Python's `re` never allows `ASCII`,
-  `LOCALE`, or `UNICODE` to be turned off. `Flag.LOCALE` in `flags` is rejected
-  outright, since it cannot be used with a `str` pattern at all. 
+  inside the scope. Works with or without `flags`, needs `capturing=False`, and may only contain
+  `IGNORECASE`, `MULTILINE`, `DOTALL`, `VERBOSE` — Python's `re` never allows `ASCII`
+  or `UNICODE` to be turned off.
   The same flag cannot be present in both `flags` and `flags_off`. 
   `ASCII` and `UNICODE` cannot be combined within `flags`.
+
+**Raises:**
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): an argument has the wrong type.
+* `ParamError` (`REGEX_PARAM_NOT_IDENTIFIER_ERROR`, also a `ValueError`): `name` is not a valid identifier.
+* `ParamError` (`REGEX_GROUP_NAME_REQUIRES_CAPTURING_ERROR`, also a `ValueError`): `name` with `capturing=False`.
+* `ParamError` (`REGEX_GROUP_ATOMIC_AND_NAME_CONFLICT_ERROR`, also a `ValueError`): `atomic` with `name`.
+* `ParamError` (`REGEX_GROUP_ATOMIC_AND_FLAGS_CONFLICT_ERROR`, also a `ValueError`): `atomic` with flags.
+* `ParamError` (`REGEX_GROUP_NAME_AND_FLAGS_CONFLICT_ERROR`, also a `ValueError`): `name` with flags.
+* `ParamError` (`REGEX_GROUP_FLAGS_REQUIRE_NON_CAPTURING_ERROR`, also a `ValueError`): flags without `capturing=False`.
+* `ParamError` (`REGEX_GROUP_FLAGS_OVERLAP_ERROR`, also a `ValueError`): the same flag in `flags` and `flags_off`.
+* `ParamError` (`REGEX_GROUP_ASCII_UNICODE_CONFLICT_ERROR`, also a `ValueError`): `ASCII` together with `UNICODE`.
+* `ParamError` (`REGEX_GROUP_FLAGS_OFF_RESTRICTED_ERROR`, also a `ValueError`): `flags_off` holds `ASCII` or `UNICODE`.
 
 **Example usage:**
 ```python
@@ -183,16 +210,26 @@ Group(DIGIT, capturing=False, flags={Flag.IGNORECASE})   # -> "(?i:\d)"
 **Under the hood** *(opening-syntax selection)*:
 ```python
 def _build_opening(self) -> str:
+    # 1. Atomic group.
     if self.atomic:
         return "(?>"
+
+    # 2. Named (always capturing).
     if self.name is not None:
         return f"(?P<{self.name}>"
+
+    # 3. Scoped flags (always non-capturing).
     if self.flags or self.flags_off:
-        on = "".join(sorted(f.value for f in self.flags))
-        off = "".join(sorted(f.value for f in self.flags_off))
-        return f"(?{on}{'-' + off if off else ''}:"
+        on_letters = "".join(sorted(f.value for f in self.flags))
+        off_letters = "".join(sorted(f.value for f in self.flags_off))
+        suffix = f"-{off_letters}" if off_letters else ""
+        return f"(?{on_letters}{suffix}:"
+
+    # 4. Plain non-capturing.
     if not self.capturing:
         return "(?:"
+
+    # 5. Plain capturing (the default).
     return "("
 ```
 
@@ -222,12 +259,11 @@ Lookaround(Literal("USD"), direction=LookaroundDirection.BEHIND)  # -> "(?<=USD)
 ```
 
 **Raises:**
-* `ValueError`: If `direction=BEHIND` and `inner.fixed_length()` is `None` — Python's
-  `re` cannot compile a variable-length lookbehind, and this is caught here rather
-  than deferred to `re.compile()`.
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): `inner` is not a `Regex`, `direction` is not a `LookaroundDirection`, or `negate` is not a `bool`.
+* `ParamError` (`REGEX_LOOKAROUND_VARIABLE_LENGTH_LOOKBEHIND_ERROR`, also a `ValueError`): `direction=BEHIND` and `inner.fixed_length()` is `None`.
 
 ```python
-LOOKBEHIND(ZERO_OR_MORE(DIGIT))   # -> raises: inner has no fixed length
+LOOKBEHIND(ZERO_OR_MORE(DIGIT))   # -> raises: the inner pattern has no fixed length
 LOOKBEHIND(Alternation(Literal("cat"), Literal("dog")))  # -> OK: both 3 chars wide
 ```
 
@@ -247,6 +283,12 @@ matches `no` (or nothing, if `no` is omitted).
 * `id_or_name` (*int | str*): The group to check — a 1-based numeric id or a name.
 * `yes` (*Regex*): The branch to match if the group participated.
 * `no` (*Regex | None*, default `None`): The branch to match otherwise.
+
+**Raises:**
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): `yes` or `no` is not a `Regex`.
+* `ParamError` (`REGEX_CONDITIONAL_INVALID_ID_TYPE_ERROR`, also a `TypeError`): `id_or_name` is neither an `int` nor a `str`.
+* `ParamError` (`REGEX_CONDITIONAL_INVALID_NUMERIC_ID_ERROR`, also a `ValueError`): the number is below `1`.
+* `ParamError` (`REGEX_PARAM_NOT_IDENTIFIER_ERROR`, also a `ValueError`): the name is not a valid identifier.
 
 **Example usage:**
 ```python

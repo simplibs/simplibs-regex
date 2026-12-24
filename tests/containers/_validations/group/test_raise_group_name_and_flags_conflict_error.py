@@ -1,19 +1,20 @@
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.containers._validations import (
     raise_group_name_and_flags_conflict_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_group_name_and_flags_conflict_error_contract(subtests) -> None:
-    """Verify that raise_group_name_and_flags_conflict_error raises ValidationError wrapping ValueError."""
-    assert_exception_function(
+def test_raise_group_name_and_flags_conflict_error_contract(subtests: Any) -> None:
+    exc = assert_exception_function(
         subtests,
         raise_group_name_and_flags_conflict_error,
         invalid_params=(),
-        exception_type=ValidationError,
-        error_name="GROUP_NAME_AND_FLAGS_CONFLICT",
+        exception_type=ParamError,
+        error_name="REGEX_GROUP_NAME_AND_FLAGS_CONFLICT_ERROR",
         label="Group modifiers",
         value="name, flags",
         problem=(
@@ -24,6 +25,7 @@ def test_raise_group_name_and_flags_conflict_error_contract(subtests) -> None:
         how_to_fix=(
             "Apply flags in an enclosing group or separate the named group.",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

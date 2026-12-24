@@ -1,7 +1,7 @@
-"""
-Tests for the Repeat container.
-"""
+from typing import Any
+
 import pytest
+from simplibs.exception import ParamError
 from simplibs.regex.base_class.Regex import Regex, Precedence
 from simplibs.regex.containers.Repeat import Repeat, RepeatMode
 from simplibs.regex.containers.Group import Group
@@ -12,7 +12,7 @@ from simplibs.regex.presets.character_types.DIGIT import DIGIT
 class DummyNode(Regex):
     def __init__(self, pattern: str, precedence: Precedence = Precedence.ATOM, fixed_len: int | None = None, wrap_repeat: bool = False):
         self._pattern = pattern
-        self._precedence = precedence
+        object.__setattr__(self, "_precedence", precedence)  # shadows a class attribute
         self._fixed_len = fixed_len
         self._wrap_repeat = wrap_repeat
 
@@ -26,29 +26,33 @@ class DummyNode(Regex):
         return self._wrap_repeat
 
 
-def test_repeat_validation():
-    """Verify parameter validation for Repeat."""
+def test_repeat_validation() -> None:
     inner = DummyNode("a")
 
     # Invalid inner
-    with pytest.raises(TypeError):
+    with pytest.raises(ParamError) as error:
         Repeat("not-regex", min=1)  # type: ignore
+    assert error.value.error_name == "REGEX_PARAM_INVALID_TYPE_ERROR"
+    assert error.value.label == "inner"
 
     # Negative min
-    with pytest.raises(ValueError):
+    with pytest.raises(ParamError) as error:
         Repeat(inner, min=-1)
+    assert error.value.error_name == "REGEX_REPEAT_MIN_NEGATIVE_ERROR"
 
     # Max less than min
-    with pytest.raises(ValueError):
+    with pytest.raises(ParamError) as error:
         Repeat(inner, min=3, max=2)
+    assert error.value.error_name == "REGEX_REPEAT_MAX_LESS_THAN_MIN_ERROR"
 
     # Invalid mode
-    with pytest.raises(TypeError):
+    with pytest.raises(ParamError) as error:
         Repeat(inner, min=0, mode="greedy")  # type: ignore
+    assert error.value.error_name == "REGEX_PARAM_INVALID_TYPE_ERROR"
+    assert error.value.label == "mode"
 
 
-def test_repeat_quantifier_patterns():
-    """Verify shorthand quantifiers and modes output."""
+def test_repeat_quantifier_patterns() -> None:
     inner = DummyNode("a")
 
     # Shorthands + Modes
@@ -60,14 +64,12 @@ def test_repeat_quantifier_patterns():
     assert Repeat(inner, min=2, max=4, mode=RepeatMode.GREEDY).to_pattern() == "a{2,4}"
 
 
-def test_repeat_wrapping_for_multi_char():
-    """Verify that multi-character atomic nodes get wrapped with (?:...) before repeating."""
+def test_repeat_wrapping_for_multi_char() -> None:
     inner = DummyNode("ab", wrap_repeat=True)
     assert Repeat(inner, min=3, max=3).to_pattern() == "(?:ab){3}"
 
 
-def test_repeat_fixed_length():
-    """Verify fixed length introspection for Repeat."""
+def test_repeat_fixed_length() -> None:
     inner_fixed = DummyNode("a", fixed_len=3)
     inner_var = DummyNode("a", fixed_len=None)
 
@@ -85,11 +87,27 @@ def test_repeat_fixed_length():
 
 
 @pytest.mark.parametrize("kind", [AnchorKind.START, AnchorKind.WORD_BOUNDARY, AnchorKind.END_STRING])
-def test_repeat_rejects_a_bare_anchor(kind):
-   with pytest.raises(ValueError):
+def test_repeat_rejects_a_bare_anchor(kind: Any) -> None:
+   with pytest.raises(ParamError) as error:
        Repeat(Anchor(kind), min=0)
+   assert error.value.error_name == "REGEX_REPEAT_INNER_NOT_REPEATABLE_ERROR"
 
 
-def test_repeat_accepts_a_wrapped_anchor_and_a_lookaround():
+def test_repeat_accepts_a_wrapped_anchor_and_a_lookaround() -> None:
    assert Repeat(Group(Anchor(AnchorKind.START), capturing=False)).to_pattern() == "(?:^)*"
    assert Repeat(Lookaround(DIGIT, direction=LookaroundDirection.AHEAD)).to_pattern() == "(?=\\d)*"
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "label"),
+    [
+        ({"min": "1"}, "min"),
+        ({"min": True}, "min"),
+        ({"max": "1"}, "max"),
+    ],
+)
+def test_bounds_must_be_ints(kwargs: dict, label: str) -> None:
+    with pytest.raises(ParamError) as error:
+        Repeat(DIGIT, **kwargs)
+    assert error.value.error_name == "REGEX_PARAM_INVALID_TYPE_ERROR"
+    assert error.value.label == label

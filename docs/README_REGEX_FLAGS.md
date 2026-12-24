@@ -1,6 +1,6 @@
 # 🚩 `regex/flags` — Inline & Compile-Time Regex Flags
 
-The `flags` package holds a single `Enum`, `Flag` — the seven inline regex flags
+The `flags` package holds a single `Enum`, `Flag` — the six inline regex flags
 Python's `re` recognizes, usable either scoped to one `Group` (`flags=`/`flags_off=`)
 or globally at `RegexPattern.compile()` time. `Flag` is deliberately NOT a `Regex`
 node itself: a flag has no `to_pattern`/`fixed_length` of its own, it only ever
@@ -13,6 +13,8 @@ from enum import Enum
 class Flag(Enum):
     ...
 ```
+
+Every error below is also a [`SimplibsRegexError`](README_REGEX_EXCEPTIONS.md).
 
 ---
 
@@ -33,7 +35,6 @@ class Flag(Enum):
 |--------------|--------|------------------|
 | `ASCII`      | `a`    | `re.ASCII`       |
 | `IGNORECASE` | `i`    | `re.IGNORECASE`  |
-| `LOCALE`     | `L`    | `re.LOCALE`      |
 | `MULTILINE`  | `m`    | `re.MULTILINE`   |
 | `DOTALL`     | `s`    | `re.DOTALL`      |
 | `UNICODE`    | `u`    | `re.UNICODE`     |
@@ -46,7 +47,7 @@ class Flag(Enum):
 **Example usage:**
 ```python
 Group(DIGIT, capturing=False, flags={Flag.IGNORECASE})   # -> "(?i:\d)"
-RegexPattern(pattern, flags=frozenset({Flag.MULTILINE}))
+RegexPattern(DIGIT, flags=frozenset({Flag.MULTILINE}))
 ```
 
 `re.DEBUG` and `re.NOFLAG` are deliberately excluded — `DEBUG` has no inline form at
@@ -59,31 +60,22 @@ others.
 
 ## Restrictions
 
-Four restrictions, both verified directly against `re.compile` and enforced at
-construction time by `Group` and `RegexPattern` alike — a caller never discovers
-either only later, inside `re.compile()`:
+`Group` checks these when it is built, so a refused combination never reaches `re.compile()`:
 
-* **`Flag.LOCALE` cannot be used with a `str` pattern at all** (`re` raises `cannot
-  use LOCALE flag with a str pattern`). Since this library only ever compiles `str`
-  patterns, `Flag.LOCALE` is rejected outright — in `Group(..., flags=...)` and in
-  `RegexPattern(..., flags=...)` alike.
-* **Only `IGNORECASE`, `MULTILINE`, `DOTALL`, `VERBOSE` can ever be turned OFF** in a
-  scoped `Group`'s `flags_off` — Python's `re` rejects `ASCII`/`LOCALE`/`UNICODE`
-  there (`cannot turn off flags 'a', 'u' and 'L'`), since those three can only ever
-  be turned ON.
-* **The same flag cannot be enabled and disabled simultaneously in the same group** ((?i-i:...)).
+* **Only `IGNORECASE`, `MULTILINE`, `DOTALL`, `VERBOSE` can be turned off** with `flags_off`. Python's `re` never
+  turns off `ASCII` or `UNICODE`.
+* **One flag cannot be turned on and off** in the same group.
 * **`ASCII` and `UNICODE` cannot be enabled together.**
 
-```python
-Group(DIGIT, capturing=False, flags={Flag.IGNORECASE}, flags_off={Flag.ASCII})
-# -> raises: ASCII can never be turned off
+`flags_off` works with or without `flags`.
 
-RegexPattern(pattern, flags=frozenset({Flag.LOCALE}))
-# -> raises: LOCALE cannot be used with a str pattern
+```python
+Group(DIGIT, capturing=False, flags_off={Flag.MULTILINE})   # -> "(?-m:\d)"
+Group(DIGIT, capturing=False, flags_off={Flag.ASCII})       # -> raises: ASCII can never be turned off
 ```
 
-Combinations only `re.compile` can judge — such as `ASCII` together with `UNICODE` — are
-reported by `RegexPattern` as `INVALID_PATTERN_ERROR`.
+`RegexPattern` takes its top-level flags as they are: a combination that `re.compile` refuses (`ASCII` with `UNICODE`) is
+reported as `REGEX_COMPILER_INVALID_PATTERN_ERROR`.
 
 [▲ Back to top](#-table-of-contents)
 

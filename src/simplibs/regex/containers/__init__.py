@@ -26,6 +26,9 @@ group, or conditionally structure multiple regex nodes into complex patterns, al
 | `Repeat`              | Container Class  | Quantifies sub-patterns with specified min, max, and greediness modes.          |
 | `RepeatMode`          | Enum             | Specifies the backtracking behavior of a quantifier (greedy, lazy, possessive). |
 | `Sequence`            | Container Class  | Matches a sequential chain of sub-patterns in order (`abc`).                    |
+| `_tools` | Internal | Small internal steps used by this folder. |
+| `_validations` | Internal | Error raisers of this folder. |
+| `enums` | Enums | Enumerations used by the classes of this folder. |
 """
 
 

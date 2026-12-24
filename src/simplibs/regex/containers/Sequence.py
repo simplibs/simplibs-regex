@@ -1,7 +1,7 @@
 # Outers
 from ..base_class import Regex, Precedence
 # Inners
-from ._helpers import flatten_nodes
+from ._tools import flatten_nodes
 from ._validations import raise_no_nodes_error
 
 

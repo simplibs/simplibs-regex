@@ -15,4 +15,6 @@ for the regex library, including operator overloading, precedence levels, and fr
 | :------------ | :--------------- | :--------------------------------------------------------------------------------- |
 | `Regex`       | Abstract Class   | The root abstract class for all regex AST nodes, defining operators and hooks.     |
 | `Precedence` | Internal Enum    | Precedence levels used to determine when parentheses are required during rendering.|
+| `enums`       | Sub-Package      | Holds `Precedence`.                                                                |
+| `_validations` | Sub-Package     | Card of the immutability guard.                                                    |
 """

@@ -1,12 +1,12 @@
 # Outers
 from ..base_class import Regex, Precedence
+from .._validations import raise_param_invalid_type_error
 # Inners
 from .enums import RepeatMode
 from ._validations import (
     raise_repeat_inner_not_repeatable_error,
     raise_repeat_min_negative_error,
     raise_repeat_max_less_than_min_error,
-    raise_param_invalid_type_error
 )
 
 
@@ -45,13 +45,13 @@ class Repeat(Regex):
 
         # 1. Parameter validation — types (bool is a subclass of int, so it is excluded explicitly)
         if not isinstance(inner, Regex):
-            raise_param_invalid_type_error("inner", inner)
+            raise_param_invalid_type_error("inner", "a Regex instance", inner)
         if isinstance(min, bool) or not isinstance(min, int):
-            raise_param_invalid_type_error("min", min)
+            raise_param_invalid_type_error("min", "an int (booleans are not accepted)", min, "Repeat(DIGIT, min=1)")
         if max is not None and (isinstance(max, bool) or not isinstance(max, int)):
-            raise_param_invalid_type_error("max", max)
+            raise_param_invalid_type_error("max", "an int or None", max, "Repeat(DIGIT, min=1, max=3)")
         if not isinstance(mode, RepeatMode):
-            raise_param_invalid_type_error("mode", mode)
+            raise_param_invalid_type_error("mode", "a RepeatMode member", mode, "RepeatMode.LAZY")
 
         # 2. Parameter validation — `re` rejects a quantifier right after some nodes (an Anchor)
         if not inner._repeatable:

@@ -1,10 +1,8 @@
 # Outers
 from ..base_class import Regex, Precedence
+from .._validations import raise_param_invalid_type_error
 # Inners
-from ._validations import (
-    raise_raw_pattern_empty_error,
-    raise_param_invalid_type_error
-)
+from ._validations import raise_raw_pattern_empty_error
 
 
 class RawPattern(Regex):

@@ -1,14 +1,12 @@
-from ...elements.Literal import Literal
+from typing import Final
+# Outers
+from ...elements import Literal
 
-BACKSLASH = Literal("\\")
-"""Regex expression matching a literal backslash character.
+BACKSLASH: Final = Literal("\\")
+r"""Regex expression matching a literal backslash character.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the real backslash character (`\\`) exactly once — the character
-    itself, not a two-character escape text.
+Matches the real backslash character (`\`) exactly once — the character
+itself, not a two-character escape text.
 
 Example:
     BACKSLASH

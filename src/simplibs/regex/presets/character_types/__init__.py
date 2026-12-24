@@ -12,7 +12,7 @@ _DESIGN_NOTES = """
 ## Purpose
 Provides convenient character type presets (`DIGIT`, `WORD_CHARACTER`, `WHITESPACE`, and their negations) built on top of the underlying `CharacterType` element.
 
-## Components Registry
+## Internal Components Registry
 
 | Component            | Type   | Description                                           |
 | :------------------- | :----- | :---------------------------------------------------- |

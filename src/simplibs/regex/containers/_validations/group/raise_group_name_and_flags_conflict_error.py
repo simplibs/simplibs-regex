@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_group_name_and_flags_conflict_error() -> NoReturn:
-    """Raise a structured ValidationError when a group name is combined with scoped flags."""
-    raise ValidationError(
-        error_name="GROUP_NAME_AND_FLAGS_CONFLICT",
+    """Raise a structured ParamError when a group name is combined with scoped flags."""
+    raise ParamError(
+        error_name="REGEX_GROUP_NAME_AND_FLAGS_CONFLICT_ERROR",
         label="Group modifiers",
         value="name, flags",
         problem=(
@@ -13,10 +15,8 @@ def raise_group_name_and_flags_conflict_error() -> NoReturn:
             "Python's `re` syntax does not support scoped flags on a named group opening.",
         ),
         expected="Only one structural modifier (name or flags) per group.",
-        how_to_fix=(
-            "Apply flags in an enclosing group or separate the named group.",
-        ),
-        exception=ValueError,
+        how_to_fix="Apply flags in an enclosing group or separate the named group.",
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

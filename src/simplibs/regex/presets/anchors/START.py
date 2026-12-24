@@ -1,15 +1,12 @@
+from typing import Final
 # Outers
-from ...elements.Anchor import Anchor, AnchorKind
+from ...elements import Anchor, AnchorKind
 
 
-START = Anchor(AnchorKind.START)
+START: Final = Anchor(AnchorKind.START)
 """Regex expression matching the start of a line.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the position at the start of a line (`^`), respecting multiline mode.
+Matches the position at the start of a line (`^`), respecting multiline mode.
 
 Example:
     START

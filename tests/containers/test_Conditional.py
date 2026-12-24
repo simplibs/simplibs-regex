@@ -1,8 +1,5 @@
-"""
-Tests for the Conditional container.
-"""
 import pytest
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
 from simplibs.regex.base_class.Regex import Regex
 from simplibs.regex.containers.Conditional import Conditional
 
@@ -19,30 +16,37 @@ class DummyNode(Regex):
         return self._fixed_len
 
 
-def test_conditional_validation_id():
-    """Verify validation of id_or_name parameter."""
+def test_conditional_validation_id() -> None:
     yes = DummyNode("a")
     # Invalid numeric ID (< 1)
-    with pytest.raises(ValueError):
+    with pytest.raises(ParamError) as error:
         Conditional(0, yes)
+    assert error.value.error_name == "REGEX_CONDITIONAL_INVALID_NUMERIC_ID_ERROR"
     # Invalid string identifier
-    with pytest.raises(ValueError):
+    with pytest.raises(ParamError) as error:
         Conditional("invalid-name!", yes)
+    assert error.value.error_name == "REGEX_PARAM_NOT_IDENTIFIER_ERROR"
+    assert error.value.label == "id_or_name"
     # Invalid type (caught by @validate_call as ValidationError)
-    with pytest.raises(ValidationError):
+    with pytest.raises(ParamError) as error:
         Conditional(3.14, yes)  # type: ignore
+    assert error.value.error_name == "REGEX_CONDITIONAL_INVALID_ID_TYPE_ERROR"
 
 
-def test_conditional_validation_branches():
-    """Verify validation of yes and no branches."""
-    with pytest.raises(ValidationError):
+def test_conditional_validation_branches() -> None:
+    with pytest.raises(ParamError) as error:
         Conditional(1, "not-regex")  # type: ignore
-    with pytest.raises(ValidationError):
+    assert error.value.error_name == "REGEX_PARAM_INVALID_TYPE_ERROR"
+    assert error.value.label == "yes"
+    with pytest.raises(ParamError) as error:
         Conditional(1, DummyNode("a"), no="not-regex")  # type: ignore
+    assert error.value.error_name == "REGEX_PARAM_INVALID_TYPE_ERROR"
+    assert error.value.label == "no"
+    assert error.value.error_name == "REGEX_PARAM_INVALID_TYPE_ERROR"
+    assert error.value.label == "no"
 
 
-def test_conditional_patterns():
-    """Verify pattern generation for Conditional with and without 'no' branch."""
+def test_conditional_patterns() -> None:
     yes = DummyNode("a")
     no = DummyNode("b")
 
@@ -53,8 +57,7 @@ def test_conditional_patterns():
     assert cond_with_no.to_pattern() == "(?(group_name)a|b)"
 
 
-def test_conditional_fixed_length():
-    """Verify fixed length calculation for Conditional."""
+def test_conditional_fixed_length() -> None:
     yes_fixed = DummyNode("a", fixed_len=2)
     yes_diff = DummyNode("abc", fixed_len=3)
     no_fixed = DummyNode("b", fixed_len=2)

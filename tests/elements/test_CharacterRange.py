@@ -1,7 +1,7 @@
 from typing import Any
 
 import pytest
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
 from simplibs.regex.elements.CharacterClass import CharacterClass
 from simplibs.regex.elements.CharacterRange import CharacterRange
 from simplibs.regex.testing import assert_pattern
@@ -19,23 +19,20 @@ from simplibs.regex.testing import assert_pattern
     ],
 )
 def test_character_range_fragment(start: str, end: str, fragment: str) -> None:
-    """Test the class fragment, including escaped boundary characters."""
     assert CharacterRange(start, end).to_char_class_fragment() == fragment
 
 
 def test_character_range_fixed_length() -> None:
-    """Test that a range counts as one character."""
     assert CharacterRange("a", "z").fixed_length() == 1
 
 
 def test_character_range_standalone_pattern_raises() -> None:
-    """Test that a range has no meaning outside a CharacterClass."""
-    with pytest.raises(ValidationError):
+    with pytest.raises(ParamError) as error:
         CharacterRange("a", "z").to_pattern()
+    assert error.value.error_name == "REGEX_CHARACTER_RANGE_NO_STANDALONE_PATTERN_ERROR"
 
 
 def test_character_range_usable_in_char_class() -> None:
-    """Test that a range opts into CharacterClass usage."""
     assert CharacterRange._usable_in_char_class is True
 
 
@@ -55,24 +52,36 @@ def test_character_range_inside_class(
     matches: list[str],
     non_matches: list[str],
 ) -> None:
-    """Test a range end to end inside a CharacterClass."""
     assert_pattern(
         subtests, CharacterClass(CharacterRange(start, end)), expected,
         matches=matches, non_matches=non_matches,
+        verbose=False,
     )
 
 
 @pytest.mark.parametrize(
-    ("start", "end"),
-    [("ab", "z"), ("a", "yz"), ("", "z"), ("a", ""), (1, "z"), ("a", None)],
+    ("start", "end", "label"),
+    [
+        ("ab", "z", "start"),
+        ("a", "yz", "end"),
+        ("", "z", "start"),
+        ("a", "", "end"),
+        (1, "z", "start"),
+        ("a", None, "end"),
+    ],
 )
-def test_character_range_invalid_boundary(start: object, end: object) -> None:
-    """Test that both boundaries must be single characters."""
-    with pytest.raises((TypeError, ValueError)):
+def test_character_range_invalid_boundary(start: Any, end: Any, label: str) -> None:
+    with pytest.raises(ParamError) as error:
         CharacterRange(start, end)  # type: ignore[arg-type]
+    assert error.value.error_name == "REGEX_CHARACTER_RANGE_INVALID_BOUNDARY_ERROR"
+    assert error.value.label == label
 
 
 def test_character_range_start_after_end() -> None:
-    """Test that a reversed range is rejected at construction."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ParamError) as error:
         CharacterRange("z", "a")
+    assert error.value.error_name == "REGEX_CHARACTER_RANGE_START_AFTER_END_ERROR"
+
+
+def test_repr_works_without_a_standalone_pattern() -> None:
+    assert repr(CharacterRange("a", "z")) == "CharacterRange('a', 'z')"

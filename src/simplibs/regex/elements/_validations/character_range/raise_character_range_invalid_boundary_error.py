@@ -1,16 +1,18 @@
 from typing import Any, NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_character_range_invalid_boundary_error(
     name: str,
     value: Any,
-) -> None:
-    """Raise a structured ValidationError when a character range boundary is not a single character."""
+) -> NoReturn:
+    """Raise a structured ParamError when a character range boundary is not a single character."""
     received_type = type(value).__name__
 
-    raise ValidationError(
-        error_name="CHARACTER_RANGE_INVALID_BOUNDARY",
+    raise ParamError(
+        error_name="REGEX_CHARACTER_RANGE_INVALID_BOUNDARY_ERROR",
         label=name,
         value=value,
         problem=(
@@ -22,7 +24,7 @@ def raise_character_range_invalid_boundary_error(
             f"Provide a single character for the `{name}` boundary.",
             "Example: CharacterRange('a', 'z')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

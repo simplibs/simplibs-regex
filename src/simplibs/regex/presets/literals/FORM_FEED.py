@@ -1,14 +1,12 @@
-from ...elements.Literal import Literal
+from typing import Final
+# Outers
+from ...elements import Literal
 
-FORM_FEED = Literal("\f")
-"""Regex expression matching a form feed character.
+FORM_FEED: Final = Literal("\f")
+r"""Regex expression matching a form feed character.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the real form feed character (`\\f`) exactly once — the character
-    itself, not a two-character escape text.
+Matches the real form feed character (`\f`) exactly once — the character
+itself, not a two-character escape text.
 
 Example:
     FORM_FEED

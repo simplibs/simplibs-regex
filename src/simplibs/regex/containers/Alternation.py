@@ -1,7 +1,7 @@
 # Outers
 from ..base_class import Regex, Precedence
 # Inners
-from ._helpers import flatten_nodes
+from ._tools import flatten_nodes
 from ._validations import raise_no_nodes_error
 
 
@@ -86,12 +86,7 @@ concatenation already binds tighter than alternation with no ambiguity.
 This is the concrete case flagged in `Regex.fixed_length`'s own
 docstring: Python's `re` accepts a lookbehind whose inner pattern is an
 alternation of same-length branches (`(?<=cat|dog)`), even though the
-branches are different literal text. Using a `set` of the branches'
-lengths is a direct, minimal way to check "are they all equal, and none
-of them unknown" — `len(lengths) == 1` is only reachable when every
-element inserted was the same non-`None` value, since a single `None` in
-the set would need `len(lengths) >= 1` too but combined with the
-explicit `None not in lengths` check, an all-`None`-but-uniform case
-(everything `None`) is correctly rejected as unknown, not miscounted as
-"fixed length None".
+branches are different literal text. The branches' lengths are collected
+into a set: the length is fixed only when the set holds exactly one value
+and that value is not `None`.
 """

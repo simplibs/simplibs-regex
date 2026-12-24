@@ -11,6 +11,8 @@ class RegexPattern:
     ...
 ```
 
+Every error below is also a [`SimplibsRegexError`](README_REGEX_EXCEPTIONS.md).
+
 ---
 
 ## 🧭 Table of Contents
@@ -28,14 +30,13 @@ class RegexPattern:
 
 ### `__init__`
 
-Every argument is type-checked first; a wrong type raises a `ParamError` (`PARAM_INVALID_TYPE_ERROR`)
+Every argument is type-checked first; a wrong type raises a `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`)
 before anything is compiled.
 
 **Parameters:**
 * `node` (*Regex*): The root of the composed tree.
 * `flags` (*set[Flag] | frozenset[Flag]*, keyword-only, default `frozenset()`): Top-level flags,
-  stored as a `frozenset` — see [`README_REGEX_FLAGS`](README_REGEX_FLAGS.md) for the full reference and
-  `Flag.LOCALE`'s restriction (rejected here too).
+  stored as a `frozenset` — see [`README_REGEX_FLAGS`](README_REGEX_FLAGS.md).
 * `description` (*str*, keyword-only, default `""`): Free-text metadata — never
   parsed or inspected internally, carried purely for the caller's benefit
   (self-documenting preset catalogs, readable `repr()` output).
@@ -52,16 +53,14 @@ year = NAMED_GROUP(ONE_OR_MORE(DIGIT), "year")
 pattern = RegexPattern(year, flags=frozenset({Flag.IGNORECASE}), description="Four-digit year")
 
 # A preset catalog where most entries go unused — avoid compiling all of them:
-EMAIL = RegexPattern(email_node, lazy=True)
+EMAIL = RegexPattern(Literal("@"), lazy=True)
 ```
 
 **Raises:**
-* `simplibs.exception.ParamError` (`PARAM_INVALID_TYPE_ERROR`, wrapping `TypeError`): An argument
+* `simplibs.exception.ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, wrapping `TypeError`): An argument
   has the wrong type — `node` is not a `Regex`, `flags` is not a set of `Flag` members, `description`
   is not a `str`, or `lazy` is not a `bool`.
-* `simplibs.exception.ParamError` (`INVALID_LOCALE_ERROR`, wrapping `ValueError`): `flags` contains
-  `Flag.LOCALE`, which cannot be used with a `str` pattern.
-* `simplibs.exception.ValidationError` (`INVALID_PATTERN_ERROR`): If the fully
+* `simplibs.exception.ValidationError` (`REGEX_COMPILER_INVALID_PATTERN_ERROR`): If the fully
   rendered pattern string fails to compile (or the flags are incompatible, e.g. `ASCII` with
   `UNICODE`) — the one failure no single node's own
   construction-time validation can catch in isolation, most commonly two
@@ -80,14 +79,12 @@ def _ensure_compiled(self) -> None:
         combined_flags |= flag.re_flag
     try:
         self._compiled = re.compile(pattern_string, combined_flags)
-    except (re.error, ValueError) as err:
+    except (re.error, ValueError, OverflowError) as err:
         raise_invalid_pattern_error(self.node, pattern_string, err)
     self._pattern_string = pattern_string
 ```
 
-`node.to_pattern()` is walked and `re.compile`d exactly once — mirroring `IsTyping`'s
-own reasoning for building its composed rule once in `__init__` rather than on every
-evaluation. Reusing the same `RegexPattern` instance across many `search`/`match`
+`node.to_pattern()` is walked and `re.compile`d exactly once — so reusing the same `RegexPattern` instance across many `search`/`match`
 calls never re-walks the tree, and calling `_ensure_compiled` again after the first
 successful compilation is always a cheap no-op.
 
@@ -115,7 +112,7 @@ appear here.
 
 **Property.** The underlying `re.Pattern` — compiled on first access when `lazy=True`, already
 compiled otherwise. Use it for anything `RegexPattern` does not delegate (`.groupindex`,
-`.flags`, `pos`/`endpos` on `findall`, ...).
+`.flags`, ...).
 
 [▲ Back to top](#-table-of-contents)
 
@@ -147,6 +144,7 @@ m.group("year")   # -> "2026"
 
 **Parameters:**
 * `text` (*str*): The text to search.
+* `pos` (*int*, default `0`), `endpos` (*int | None*, default `None`): The searched part, as above.
 
 **Returns:**
 * `findall` → `list[Any]`; `finditer` → `Iterator[re.Match]`.
@@ -163,9 +161,10 @@ pattern.findall("born:1999 born:2000")   # -> ["1999", "2000"]
 ### `sub` / `subn` / `split`
 
 **Parameters:**
-* `repl` (*str*): Replacement text (for `sub`/`subn`).
+* `repl` (*str | Callable[[re.Match], str]*): Replacement text, or a function of the match (for `sub`/`subn`).
 * `text` (*str*): The text to operate on.
-* `count` (*int*, default `0`): Max replacements/splits — `0` means unlimited.
+* `count` (*int*, default `0`): Max replacements (`sub`/`subn`) — `0` means unlimited.
+* `maxsplit` (*int*, default `0`): Max splits (`split`) — `0` means unlimited.
 
 **Returns:**
 * `sub` → `str`; `subn` → `tuple[str, int]`; `split` → `list[Any]`.

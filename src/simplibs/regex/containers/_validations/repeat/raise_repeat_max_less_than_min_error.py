@@ -1,14 +1,16 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_repeat_max_less_than_min_error(
     min: int,
     max: int,
 ) -> NoReturn:
-    """Raise a structured ValidationError when repetition max count is less than min count."""
-    raise ValidationError(
-        error_name="REPEAT_MAX_LESS_THAN_MIN",
+    """Raise a structured ParamError when repetition max count is less than min count."""
+    raise ParamError(
+        error_name="REGEX_REPEAT_MAX_LESS_THAN_MIN_ERROR",
         label="max",
         value=max,
         problem=(
@@ -20,7 +22,7 @@ def raise_repeat_max_less_than_min_error(
             f"Ensure `max` is greater than or equal to {min}, or omit `max` for unbounded repetition.",
             f"Example: Repeat(DIGIT, min={min}, max={min + 2})",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

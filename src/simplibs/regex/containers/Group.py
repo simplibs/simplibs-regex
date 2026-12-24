@@ -1,24 +1,22 @@
 # Outers
 from ..base_class import Regex, Precedence
-from ..flags.Flag import Flag
+from ..flags import Flag
+from .._validations import raise_param_invalid_type_error
 # Inners
-from ._validations import raise_param_not_identifier_error
 from ._validations import (
+    raise_param_not_identifier_error,
     raise_group_atomic_and_name_conflict_error,
     raise_group_atomic_and_flags_conflict_error,
     raise_group_name_and_flags_conflict_error,
     raise_group_name_requires_capturing_error,
     raise_group_flags_require_non_capturing_error,
-    raise_group_flags_off_without_flags_error,
-    raise_param_invalid_type_error,
     raise_flags_off_restricted_error,
-    raise_locale_flag_unsupported_error,
     raise_group_flags_overlap_error,
-    raise_group_ascii_unicode_conflict_error
+    raise_group_ascii_unicode_conflict_error,
 )
 
 # Verified against re.compile: only these four can ever appear in the
-# "-off" part of a scoped flag group. ASCII/LOCALE/UNICODE may only be
+# "-off" part of a scoped flag group. ASCII/UNICODE may only be
 # turned ON, never off.
 _TURNABLE_OFF = frozenset({Flag.IGNORECASE, Flag.MULTILINE, Flag.DOTALL, Flag.VERBOSE})
 
@@ -35,7 +33,7 @@ class Group(Regex):
         (?P<name>A)     name="..."
         (?>A)           atomic=True
         (?flags:A)      flags={...}, capturing=False
-        (?flags-off:A)  flags={...}, flags_off={...}, capturing=False
+        (?flags-off:A)  flags_off={...} (with or without flags), capturing=False
 
     Example:
         Group(DIGIT)                                  # -> "(\\d)"
@@ -68,19 +66,21 @@ class Group(Regex):
 
         # 1. Parameter validation — types
         if not isinstance(inner, Regex):
-            raise_param_invalid_type_error("inner", inner)
+            raise_param_invalid_type_error("inner", "a Regex instance", inner)
         if not isinstance(capturing, bool):
-            raise_param_invalid_type_error("capturing", capturing)
+            raise_param_invalid_type_error("capturing", "a bool", capturing)
         if not isinstance(atomic, bool):
-            raise_param_invalid_type_error("atomic", atomic)
+            raise_param_invalid_type_error("atomic", "a bool", atomic)
         if name is not None and not isinstance(name, str):
-            raise_param_invalid_type_error("name", name)
+            raise_param_invalid_type_error("name", "a str or None", name, 'Group(DIGIT, name="year")')
         for param_name, param_value in (("flags", flags), ("flags_off", flags_off)):
             if param_value is not None and (
                 not isinstance(param_value, (set, frozenset))
                 or not all(isinstance(f, Flag) for f in param_value)
             ):
-                raise_param_invalid_type_error(param_name, param_value)
+                raise_param_invalid_type_error(
+                    param_name, "a set or frozenset of Flag members, or None", param_value, "frozenset({Flag.IGNORECASE})"
+                )
 
         # 2. Parameter validation — name, if given (must be a valid Python identifier)
         if name is not None and not name.isidentifier():
@@ -98,8 +98,6 @@ class Group(Regex):
             raise_group_name_requires_capturing_error()
         if has_flags and capturing:
             raise_group_flags_require_non_capturing_error()
-        if flags_off and flags is None:
-            raise_group_flags_off_without_flags_error()
 
         # 4. Parameter validation — flags_off may only contain flags
         #    Python's `re` permits to be turned off.
@@ -108,21 +106,17 @@ class Group(Regex):
             if not_turnable_off:
                 raise_flags_off_restricted_error(not_turnable_off)
 
-        # 5. Parameter validation — LOCALE cannot be used with str patterns
-        if flags and Flag.LOCALE in flags:
-            raise_locale_flag_unsupported_error()
-
-        # 6. Parameter validation — flags cannot overlap between flags and flags_off
+        # 5. Parameter validation — flags cannot overlap between flags and flags_off
         if flags and flags_off:
             overlapping = frozenset(flags) & frozenset(flags_off)
             if overlapping:
                 raise_group_flags_overlap_error(overlapping)
 
-        # 7. Parameter validation — ASCII and UNICODE cannot both be active simultaneously
+        # 6. Parameter validation — ASCII and UNICODE cannot both be active simultaneously
         if flags and {Flag.ASCII, Flag.UNICODE} <= set(flags):
             raise_group_ascii_unicode_conflict_error()
 
-        # 8. Parameter assignment
+        # 7. Parameter assignment
         self.inner = inner
         self.capturing = capturing
         self.name = name
@@ -190,7 +184,7 @@ _DESIGN_NOTES = """
 `(A)`, `(?:A)`, `(?P<name>A)`, `(?>A)`, `(?flags:A)`, `(?flags-off:A)`
 are one mechanism: an inner node plus a small set of mutually exclusive
 modifiers. `_build_opening` picks the right prefix from those
-modifiers rather than dispatching to five different classes.
+modifiers rather than dispatching to six different classes.
 
 ## Why the conflicts are validated explicitly, one at a time
 Python's `re` syntax simply has no way to combine `name` with `atomic`,
@@ -201,14 +195,10 @@ is a programmer error, not a runtime regex failure, so it is caught at
 message that says exactly which two parameters conflicted, not a
 generic "invalid arguments").
 
-## Why `flags_off` alone (without `flags`) is rejected
-`(?-imsx:...)` IS valid `re` syntax on its own — but accepting
-`Group(x, flags_off={Flag.MULTILINE})` with no `flags` at all invites a
-reader to wonder "wait, what flags were even on before this turned one
-off" at the call site, since `Group` has no access to any OUTER scope's
-active flags to explain it. Requiring `flags` to be passed explicitly
-(even as `frozenset()`) keeps every `Group` call site self-explanatory
-without needing to trace enclosing scope.
+## `flags_off` works without `flags`
+`(?-imsx:...)` is valid `re` syntax on its own, so `Group(x, capturing=False,
+flags_off={Flag.MULTILINE})` is accepted. It counts as scoped flags like any
+other: the group must be non-capturing, unnamed and not atomic.
 
 ## Why `to_pattern` always renders `inner` at ALTERNATION precedence
 Every other container (`Sequence`, `Repeat`) renders children against
@@ -218,8 +208,8 @@ genuinely needs the precedence comparison to decide whether to wrap.
 whatever is inside them can never leak out and change meaning —
 rendering at ALTERNATION (the loosest level) guarantees `render` never
 adds a second, redundant `(?:...)` around something that is already
-safely inside `Group`'s own parens. This is the same principle
-`Lookaround` and `CharacterClass` will both reuse once written — any
+safely inside `Group`'s own parens. `Lookaround` follows the same
+principle: a
 node that provides its own hard delimiters renders children at the
 loosest precedence, not at its own.
 

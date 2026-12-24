@@ -1,9 +1,12 @@
+from typing import Any
+
 import pytest
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.elements._validations import (
     raise_character_range_invalid_boundary_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
 @pytest.mark.parametrize(
@@ -14,19 +17,18 @@ from simplibs.regex.elements._validations import (
     ],
 )
 def test_raise_character_range_invalid_boundary_error_contract(
-    subtests,
-    name,
-    invalid_val,
+    subtests: Any,
+    name: str,
+    invalid_val: str,
 ) -> None:
-    """Verify that raise_character_range_invalid_boundary_error raises ValidationError wrapping ValueError."""
     received_type = type(invalid_val).__name__
 
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_character_range_invalid_boundary_error,
         invalid_params=(name, invalid_val),
-        exception_type=ValidationError,
-        error_name="CHARACTER_RANGE_INVALID_BOUNDARY",
+        exception_type=ParamError,
+        error_name="REGEX_CHARACTER_RANGE_INVALID_BOUNDARY_ERROR",
         label=name,
         value=invalid_val,
         problem=(
@@ -38,6 +40,7 @@ def test_raise_character_range_invalid_boundary_error_contract(
             f"Provide a single character for the `{name}` boundary.",
             "Example: CharacterRange('a', 'z')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

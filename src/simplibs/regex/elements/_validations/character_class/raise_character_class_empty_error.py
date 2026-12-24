@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_character_class_empty_error() -> NoReturn:
-    """Raise a structured ValidationError when a CharacterClass has no items."""
-    raise ValidationError(
-        error_name="CHAR_CLASS_EMPTY",
+    """Raise a structured ParamError when a CharacterClass has no items."""
+    raise ParamError(
+        error_name="REGEX_CHARACTER_CLASS_EMPTY_ERROR",
         label="items",
         value="()",
         problem=(
@@ -17,7 +19,7 @@ def raise_character_class_empty_error() -> NoReturn:
             "Provide one or more items to include in the character class.",
             "Example: CharacterClass(Literal('a'), Literal('b'))",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

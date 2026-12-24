@@ -14,7 +14,7 @@ Provides structured exception emission helpers for CharacterCode validation.
 
 | Component                                          | Type     | Description                                                                          |
 | :------------------------------------------------- | :------- | :----------------------------------------------------------------------------------- |
-| `raise_character_code_invalid_kind_error`          | Function | Emits structured `ValidationError` when a CharacterCode receives an invalid kind.    |
+| `raise_character_code_invalid_kind_error`          | Function | Emits structured `ParamError` when a CharacterCode receives an invalid kind.    |
 | `raise_character_code_invalid_named_value_error`   | Function | Emits structured `ParamError` when a named CharacterCode receives an invalid value.  |
 | `raise_character_code_invalid_type_error`          | Function | Emits structured `ParamError` when a numeric CharacterCode receives a non-int type.  |
 | `raise_character_code_out_of_range_error`          | Function | Emits structured `ParamError` when a numeric CharacterCode value is out of range.    |

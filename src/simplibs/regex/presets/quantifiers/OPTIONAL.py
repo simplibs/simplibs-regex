@@ -1,16 +1,18 @@
 # Outers
 from ...base_class import Regex
-from ...containers.Repeat import Repeat
+from ...containers import Repeat
 
 
 def OPTIONAL(inner: Regex) -> Repeat:
     """Build a regex expression matching zero or one occurrence of the inner pattern.
 
-    Init Params:
-        inner (Regex): The inner regex expression to make optional.
+    Zero or one occurrence of the inner node (`...?`).
 
-    Pattern:
-        Zero or one occurrence of the inner node (`...?`).
+    Args:
+        inner: The inner regex expression to make optional.
+
+    Returns:
+        A `Repeat` node.
 
     Example:
         pattern = OPTIONAL(Literal("s"))

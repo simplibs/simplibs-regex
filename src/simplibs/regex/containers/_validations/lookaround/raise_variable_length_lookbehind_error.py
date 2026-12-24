@@ -1,14 +1,16 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
-from simplibs.regex.base_class import Regex
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
+from ....base_class import Regex
 
 
 def raise_variable_length_lookbehind_error(
     inner: Regex
 ) -> NoReturn:
-    """Raise a structured ValidationError when a lookbehind assertion has a variable length."""
-    raise ValidationError(
-        error_name="VARIABLE_LENGTH_LOOKBEHIND",
+    """Raise a structured ParamError when a lookbehind assertion has a variable length."""
+    raise ParamError(
+        error_name="REGEX_LOOKAROUND_VARIABLE_LENGTH_LOOKBEHIND_ERROR",
         label="inner",
         value=inner,
         problem=(
@@ -20,7 +22,7 @@ def raise_variable_length_lookbehind_error(
             "Ensure the inner pattern uses only fixed-length components (e.g., specific counts instead of quantifiers like `*` or `+`).",
             "Example: Lookaround(DIGIT, direction=LookaroundDirection.BEHIND)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

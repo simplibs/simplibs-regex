@@ -34,4 +34,7 @@ and their corresponding enums.
 | `GroupReference`    | Element Class   | Backreferences to previously captured groups (`\\1`, `(?P=name)`).                |
 | `Literal`           | Element Class   | Exact literal text matching with automatic special character escaping.           |
 | `RawPattern`        | Element Class   | Escape hatch for raw, unescaped regex syntax inserted verbatim.                  |
+| `_tools` | Internal | Small internal steps used by this folder. |
+| `_validations` | Internal | Error raisers of this folder. |
+| `enums` | Enums | Enumerations used by the classes of this folder. |
 """

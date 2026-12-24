@@ -1,9 +1,12 @@
+from typing import Any
+
 import pytest
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.containers._validations import (
     raise_repeat_min_negative_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
 @pytest.mark.parametrize(
@@ -11,16 +14,15 @@ from simplibs.regex.containers._validations import (
     [-1, -5, -10],
 )
 def test_raise_repeat_min_negative_error_contract(
-    subtests,
-    invalid_min,
+    subtests: Any,
+    invalid_min: int,
 ) -> None:
-    """Verify that raise_repeat_min_negative_error raises ValidationError wrapping ValueError."""
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_repeat_min_negative_error,
         invalid_params=(invalid_min,),
-        exception_type=ValidationError,
-        error_name="REPEAT_MIN_NEGATIVE",
+        exception_type=ParamError,
+        error_name="REGEX_REPEAT_MIN_NEGATIVE_ERROR",
         label="min",
         value=invalid_min,
         problem=(
@@ -32,6 +34,7 @@ def test_raise_repeat_min_negative_error_contract(
             "Provide a non-negative integer for the `min` parameter.",
             "Example: Repeat(DIGIT, min=1)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

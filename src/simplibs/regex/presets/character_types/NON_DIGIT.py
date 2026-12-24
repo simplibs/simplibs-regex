@@ -1,15 +1,12 @@
+from typing import Final
 # Outers
-from ...elements.CharacterType import CharacterType, CharacterTypeKind
+from ...elements import CharacterType, CharacterTypeKind
 
 
-NON_DIGIT = CharacterType(CharacterTypeKind.NON_DIGIT)
-"""Regex expression matching any character that is not a decimal digit.
+NON_DIGIT: Final = CharacterType(CharacterTypeKind.NON_DIGIT)
+r"""Regex expression matching any character that is not a decimal digit.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches any character except decimal digits (`\\D`).
+Matches any character except decimal digits (`\D`).
 
 Example:
     NON_DIGIT

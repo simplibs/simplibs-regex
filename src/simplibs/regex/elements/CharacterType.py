@@ -1,8 +1,8 @@
 # Outers
 from ..base_class import Regex
+from .._validations import raise_param_invalid_type_error
 # Inners
 from .enums import CharacterTypeKind
-from ._validations import raise_param_invalid_type_error
 
 
 class CharacterType(Regex):
@@ -67,11 +67,11 @@ _DESIGN_NOTES = """
 ## One class, one enum — same shape as Anchor
 `\\d \\D \\w \\W \\s \\S` collapse into one parameterized class, exactly
 the pattern used for `Anchor`. Presets (`DIGIT`, `NON_DIGIT`, `WORD_CHARACTER`,
-...) are plain instances in `presets/character_types.py`.
+...) are plain instances in `presets/character_types/`.
 
-## Why this is the one atom type usable in a CharacterClass unchanged
-Whole premise — escape sequences meaning something different
-inside `[...]` than outside it — genuinely does NOT apply to
+## Why it is usable in a CharacterClass unchanged
+Some escape sequences mean something different inside `[...]` than outside
+it. This does NOT apply to
 `\\d \\D \\w \\W \\s \\S`: Python's `re` documentation is explicit that
 these six retain their outside-the-class meaning when placed inside one
 (`[\\d\\s]` really does mean "a digit or a whitespace character"). That

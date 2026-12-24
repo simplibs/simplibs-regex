@@ -1,18 +1,20 @@
 # Outers
 from ...base_class import Regex
-from ...containers.Repeat import Repeat, RepeatMode
+from ...containers import Repeat, RepeatMode
 
 
 def AT_LEAST(inner: Regex, count: int, *, mode: RepeatMode = RepeatMode.GREEDY) -> Repeat:
     """Build a regex expression matching a minimum number of occurrences.
 
-    Init Params:
-        inner (Regex): The inner regex expression to repeat.
-        count (int): The minimum required number of repetitions.
-        mode (RepeatMode): The backtracking behavior (greedy, lazy, or possessive).
+    A minimum number of repetitions with no upper bound (`...{count,}`).
 
-    Pattern:
-        A minimum number of repetitions with no upper bound (`...{count,}`).
+    Args:
+        inner: The inner regex expression to repeat.
+        count: The minimum required number of repetitions.
+        mode: The backtracking behavior (greedy, lazy, or possessive).
+
+    Returns:
+        A `Repeat` node.
 
     Example:
         pattern = AT_LEAST(DIGIT, 2)

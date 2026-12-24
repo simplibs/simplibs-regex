@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_group_atomic_and_flags_conflict_error() -> NoReturn:
-    """Raise a structured ValidationError when atomic=True is combined with scoped flags."""
-    raise ValidationError(
-        error_name="GROUP_ATOMIC_AND_FLAGS_CONFLICT",
+    """Raise a structured ParamError when atomic=True is combined with scoped flags."""
+    raise ParamError(
+        error_name="REGEX_GROUP_ATOMIC_AND_FLAGS_CONFLICT_ERROR",
         label="Group modifiers",
         value="atomic=True, flags",
         problem=(
@@ -13,10 +15,8 @@ def raise_group_atomic_and_flags_conflict_error() -> NoReturn:
             "Python's `re` syntax does not support scoped flags inside an atomic group opening.",
         ),
         expected="Only one structural modifier (atomic or flags) per group.",
-        how_to_fix=(
-            "Separate scoped flags and atomic grouping into nested groups.",
-        ),
-        exception=ValueError,
+        how_to_fix="Separate scoped flags and atomic grouping into nested groups.",
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

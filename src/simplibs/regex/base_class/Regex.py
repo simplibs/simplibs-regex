@@ -2,6 +2,7 @@ import re
 from abc import ABC, abstractmethod
 # Inners
 from .enums import Precedence
+from ._validations import raise_node_immutable_error
 
 
 class Regex(ABC):
@@ -14,6 +15,20 @@ class Regex(ABC):
     character-class-item opt-in marker, and the `+` (Sequence) and `|`
     (Alternation) composition operators.
     """
+
+    # Empty slots here, so that the `__slots__` of subclasses really work.
+    __slots__ = ()
+
+    # ----------------------------------------------------------------------
+    # Immutability — every attribute can be set exactly once
+    # ----------------------------------------------------------------------
+    def __setattr__(self, name: str, value: object) -> None:
+        if hasattr(self, name):
+            raise_node_immutable_error(self, name)
+        super().__setattr__(name, value)
+
+    def __delattr__(self, name: str) -> None:
+        raise_node_immutable_error(self, name)
 
     # ----------------------------------------------------------------------
     # Class-level contract every subclass declares
@@ -194,6 +209,7 @@ class Regex(ABC):
         back to `other.__radd__(self)` or raise `TypeError` as usual.
         """
         if isinstance(other, Regex):
+            # Local import: breaks the circle Regex -> Sequence -> Regex
             from ..containers.Sequence import Sequence
 
             return Sequence(self, other)
@@ -202,6 +218,7 @@ class Regex(ABC):
     def __radd__(self, other: "Regex") -> "Regex":
         """Support `other + node` when `other` has no (or a declining) `__add__`."""
         if isinstance(other, Regex):
+            # Local import: breaks the circle Regex -> Sequence -> Regex
             from ..containers.Sequence import Sequence
 
             return Sequence(other, self)
@@ -213,6 +230,7 @@ class Regex(ABC):
         Equivalent to `Alternation(self, other)`.
         """
         if isinstance(other, Regex):
+            # Local import: breaks the circle Regex -> Alternation -> Regex
             from ..containers.Alternation import Alternation
 
             return Alternation(self, other)
@@ -221,6 +239,7 @@ class Regex(ABC):
     def __ror__(self, other: "Regex") -> "Regex":
         """Support `other | node` when `other` has no (or a declining) `__or__`."""
         if isinstance(other, Regex):
+            # Local import: breaks the circle Regex -> Alternation -> Regex
             from ..containers.Alternation import Alternation
 
             return Alternation(other, self)
@@ -259,13 +278,13 @@ diagnostic formatting — it delegates to `build_child_exception`.
 
 ## Why `_precedence` defaults to ATOM rather than being abstract
 Most nodes in the tree (`Literal`, `CharacterType`, `Anchor`,
-`GroupReference`, `CharacterCode`, and every container that already emits its
-own delimiters — `Group`, `CharacterClass`, `Lookaround`, `Conditional`)
-are self-delimiting and never need wrapping. Only `Sequence`,
-`Alternation`, and `Repeat` have a real precedence below ATOM and must
-override the class attribute. Making ATOM the default means the large,
-common case (leaf nodes) declares nothing extra — only the few
-containers where it actually matters opt out of the default.
+`CharacterCode`, and every container that already emits its own
+delimiters: `Group`, `CharacterClass`, `Lookaround`, `Conditional`)
+are self-delimiting and never need wrapping. `Sequence`, `Alternation`,
+`Repeat` and `RawPattern` declare a lower precedence, and
+`GroupReference` overrides `render` for numeric references. Making ATOM
+the default means the large, common case (leaf nodes) declares nothing
+extra.
 
 ## Why `fixed_length` is a concrete method with a safe default, not abstract
 Unlike `to_pattern` (every node MUST be renderable) or `is_valid` on
@@ -279,21 +298,12 @@ never cause a wrong pattern to compile, because `None` is
 construction-time-rejected by `Lookaround`, never silently accepted.
 
 ## `_usable_in_char_class` is a flag, not a separate hierarchy
-Chosen deliberately over fully separate `CharacterClassItem`/`Atom` class
-hierarchies (the alternative discussed as "variant 1" in the design
-review): a single `Regex` hierarchy stays consistent with `Rule`'s own
-single-hierarchy shape, and `CharacterClass.__init__` enforces the
-restriction procedurally — via `isinstance(item, Regex) and
-item._usable_in_char_class` — the same procedural-check pattern
-`Rule.__and__` already uses for `__not_rule__`. This is intentionally
-closer to variant 2 of the original write-up (runtime marker, not a
-type-level split) — full static separation would require either
-duplicating `CharacterType`/`CharacterCode` under two class hierarchies or
-introducing a shared mixin/Protocol layer whose benefit (catching a
-`CharacterClass(WordBoundary())` mistake at type-check time instead of
-at construction time) did not outweigh the added structural complexity
-for this first pass. `CharacterClass`'s own design notes will document
-this decision again alongside its actual constructor.
+Chosen over separate `CharacterClassItem`/`Atom` class hierarchies: a
+single `Regex` hierarchy stays consistent with `Rule`'s own shape, and
+`CharacterClass.__init__` enforces the restriction at construction time.
+Static separation would require duplicating `CharacterType` and
+`CharacterCode` or adding a shared Protocol layer, and catching the
+mistake at type-check time did not outweigh that complexity.
 
 ## `compile()` uses `to_pattern()` directly, never `render()`
 There is no parent node at the root of a tree, so there is no
@@ -366,4 +376,20 @@ semantics this DSL does not have (and `&` is already claimed by
 `Action` for a different, execution-parallel meaning) — `+` reads
 correctly as "these go one after another" and has no prior claimed
 meaning in either sibling library.
+
+---
+
+## Immutability
+A node never changes after `__init__`: presets are shared objects and one node
+may be part of many trees. `__setattr__` allows the first assignment of an
+attribute only, so constructors need no special code. A subclass must therefore
+set each instance attribute once, and set class-level values such as
+`_precedence` in the class body. This guards against mistakes; it is not a lock
+(`object.__setattr__` bypasses it).
+
+## Local Import
+`__add__`, `__radd__`, `__or__` and `__ror__` import `Sequence` and `Alternation`
+inside the method. Both classes inherit from `Regex`, so a module-level import
+would be a circle. The operators belong to the base class, therefore the circle
+cannot be cut by moving code to a lower file.
 """

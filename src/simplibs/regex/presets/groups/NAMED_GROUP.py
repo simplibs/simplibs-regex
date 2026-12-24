@@ -1,17 +1,19 @@
 # Outers
 from ...base_class import Regex
-from ...containers.Group import Group
+from ...containers import Group
 
 
 def NAMED_GROUP(inner: Regex, name: str) -> Group:
     """Build a regex expression matching a named capturing group.
 
-    Init Params:
-        inner (Regex): The inner regex expression to be captured.
-        name (str): The name assigned to the capturing group.
+    A capturing group with a specific name (`(?P<name>...)`).
 
-    Pattern:
-        A capturing group with a specific name (`(?P<name>...)`).
+    Args:
+        inner: The inner regex expression to be captured.
+        name: The name assigned to the capturing group.
+
+    Returns:
+        A `Group` node.
 
     Example:
         pattern = NAMED_GROUP(DIGIT, "code")

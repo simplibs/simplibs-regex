@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 
 from simplibs.exception import ParamError
@@ -5,6 +7,7 @@ from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.containers._validations import (
     raise_param_not_identifier_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
 @pytest.mark.parametrize(
@@ -17,19 +20,17 @@ from simplibs.regex.containers._validations import (
     ],
 )
 def test_raise_param_not_identifier_error_contract(
-    subtests,
-    param_name,
-    invalid_value,
+    subtests: Any,
+    param_name: str,
+    invalid_value: str,
 ) -> None:
-    """Verify that raise_param_not_identifier_error raises ParamError
-    wrapping ValueError when a parameter value is not a valid identifier."""
 
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_param_not_identifier_error,
         invalid_params=(param_name, invalid_value),
         exception_type=ParamError,
-        error_name="PARAM_NOT_IDENTIFIER_ERROR",
+        error_name="REGEX_PARAM_NOT_IDENTIFIER_ERROR",
         label=param_name,
         expected="a valid Python identifier string",
         value=invalid_value,
@@ -41,6 +42,7 @@ def test_raise_param_not_identifier_error_contract(
             f"Provide a valid Python identifier string for parameter '{param_name}'.",
             "Example: use alphanumeric characters and underscores (e.g., 'my_group', 'target1').",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

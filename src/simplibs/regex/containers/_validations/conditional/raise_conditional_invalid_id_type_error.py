@@ -1,5 +1,7 @@
 from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_conditional_invalid_id_type_error(
@@ -17,7 +19,7 @@ def raise_conditional_invalid_id_type_error(
     received_type = type(id_or_name).__name__
 
     raise ParamError(
-        error_name="CONDITIONAL_INVALID_ID_TYPE_ERROR",
+        error_name="REGEX_CONDITIONAL_INVALID_ID_TYPE_ERROR",
         label="id_or_name",
         expected="an integer (>= 1) or a string identifier",
         value=id_or_name,
@@ -29,7 +31,7 @@ def raise_conditional_invalid_id_type_error(
             "Provide either a positive integer group number or a string group identifier.",
             "Example: Conditional(1, Literal('yes'), Literal('no')) or Conditional('group_name', Literal('yes'))",
         ),
-        exception=TypeError,
+        exception=(SimplibsRegexError, TypeError),
     )
 
 

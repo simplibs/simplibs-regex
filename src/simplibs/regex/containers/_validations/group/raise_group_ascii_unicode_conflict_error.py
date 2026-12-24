@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_group_ascii_unicode_conflict_error() -> NoReturn:
-    """Raise a structured ValidationError when both ASCII and UNICODE flags are specified."""
-    raise ValidationError(
-        error_name="GROUP_ASCII_UNICODE_CONFLICT",
+    """Raise a structured ParamError when both ASCII and UNICODE flags are specified."""
+    raise ParamError(
+        error_name="REGEX_GROUP_ASCII_UNICODE_CONFLICT_ERROR",
         label="flags",
         value="ASCII, UNICODE",
         problem=(
@@ -15,9 +17,9 @@ def raise_group_ascii_unicode_conflict_error() -> NoReturn:
         expected="Only one character-encoding flag (ASCII or UNICODE) per group.",
         how_to_fix=(
             "Keep either Flag.ASCII or Flag.UNICODE in `flags`, but not both.",
-            "Example: Group(inner, flags={Flag.ASCII})",
+            "Example: Group(inner, capturing=False, flags={Flag.ASCII})",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

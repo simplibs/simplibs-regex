@@ -1,15 +1,17 @@
 from typing import Any, NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_character_class_item_not_allowed_error(
     item: Any
 ) -> NoReturn:
-    """Raise a structured ValidationError when an item is not allowed inside a CharacterClass."""
+    """Raise a structured ParamError when an item is not allowed inside a CharacterClass."""
     received_type = type(item).__name__
 
-    raise ValidationError(
-        error_name="CHAR_CLASS_ITEM_NOT_ALLOWED",
+    raise ParamError(
+        error_name="REGEX_CHARACTER_CLASS_ITEM_NOT_ALLOWED_ERROR",
         label="items",
         value=item,
         problem=(
@@ -21,7 +23,7 @@ def raise_character_class_item_not_allowed_error(
             "Ensure all items passed to CharacterClass are supported inside character classes.",
             "Example: CharacterClass(DIGIT, Literal('a'))",
         ),
-        exception=TypeError,
+        exception=(SimplibsRegexError, TypeError),
     )
 
 

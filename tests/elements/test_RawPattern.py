@@ -1,38 +1,34 @@
 import pytest
+from simplibs.exception import ParamError
 from simplibs.regex.elements.RawPattern import RawPattern
 from simplibs.regex.compiler.RegexPattern import RegexPattern
 from simplibs.regex.containers.Sequence import Sequence
 
 
 def test_raw_pattern_basic() -> None:
-    """Test basic initialization and verbatim pattern production."""
     node = RawPattern(r"a{2,4}")
     assert node.to_pattern() == r"a{2,4}"
 
 
 def test_raw_pattern_invalid_type() -> None:
-    """Test that passing a non-string raises TypeError."""
-    with pytest.raises(TypeError, match="PARAM_INVALID_TYPE_ERROR"):
+    with pytest.raises(ParamError, match="REGEX_PARAM_INVALID_TYPE_ERROR") as error:
         RawPattern(123)  # type: ignore[arg-type]
+    assert error.value.error_name == "REGEX_PARAM_INVALID_TYPE_ERROR"
+    assert error.value.label == "text"
 
 
 def test_raw_pattern_empty_string() -> None:
-    """Test that passing an empty string raises ValueError."""
-    with pytest.raises(ValueError, match="RAW_PATTERN_EMPTY"):
+    with pytest.raises(ParamError, match="REGEX_RAW_PATTERN_EMPTY_ERROR") as error:
         RawPattern("")
+    assert error.value.error_name == "REGEX_RAW_PATTERN_EMPTY_ERROR"
 
 
 def test_raw_pattern_fixed_length() -> None:
-    """Test that fixed_length always returns None for raw text."""
     node = RawPattern(r"abc")
     assert node.fixed_length() is None
 
 
 def test_raw_pattern_precedence_wrapping() -> None:
-    """Test that RawPattern wraps correctly in non-capturing group inside Sequence
-
-    (since its precedence is ALTERNATION, which is lower than SEQUENCE).
-    """
     node = Sequence(RawPattern(r"a|b"), RawPattern(r"c"))
     # Sequence precedence is SEQUENCE (1), RawPattern precedence is ALTERNATION (0).
     # ALTERNATION < SEQUENCE -> must wrap both in (?:...)
@@ -40,7 +36,6 @@ def test_raw_pattern_precedence_wrapping() -> None:
 
 
 def test_raw_pattern_compilation_and_search() -> None:
-    """Test integration with RegexPattern for actual text searching."""
     pattern = RegexPattern(RawPattern(r"\b\d{3}\b"))
 
     match = pattern.search("Item 123 found")

@@ -1,14 +1,12 @@
-from ...elements.Literal import Literal
+from typing import Final
+# Outers
+from ...elements import Literal
 
-TAB = Literal("\t")
-"""Regex expression matching a tab character.
+TAB: Final = Literal("\t")
+r"""Regex expression matching a tab character.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the real tab character (`\\t`) exactly once — the character
-    itself, not a two-character escape text.
+Matches the real tab character (`\t`) exactly once — the character
+itself, not a two-character escape text.
 
 Example:
     TAB

@@ -1,17 +1,19 @@
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.elements._validations import raise_character_code_invalid_named_value_error
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_character_code_invalid_named_value_error_contract(subtests) -> None:
+def test_raise_character_code_invalid_named_value_error_contract(subtests: Any) -> None:
     invalid_value = ""
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_character_code_invalid_named_value_error,
         invalid_params=(invalid_value,),
-        exception_type=ValidationError,
-        error_name="CHAR_CODE_INVALID_NAMED_VALUE",
+        exception_type=ParamError,
+        error_name="REGEX_CHARACTER_CODE_INVALID_NAMED_VALUE_ERROR",
         label="value",
         value=invalid_value,
         problem=(
@@ -23,6 +25,7 @@ def test_raise_character_code_invalid_named_value_error_contract(subtests) -> No
             "Provide a valid non-empty string for the character name.",
             "Example: CharacterCode(CharacterCodeKind.NAMED, 'BULLET')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

@@ -1,17 +1,19 @@
 # Outers
 from ...base_class import Regex
-from ...containers.Repeat import Repeat, RepeatMode
+from ...containers import Repeat, RepeatMode
 
 
 def ONE_OR_MORE(inner: Regex, *, mode: RepeatMode = RepeatMode.GREEDY) -> Repeat:
     """Build a regex expression matching one or more occurrences of the inner pattern.
 
-    Init Params:
-        inner (Regex): The inner regex expression to repeat.
-        mode (RepeatMode): The backtracking behavior (greedy, lazy, or possessive).
+    One or more occurrences of the inner node (`...+`).
 
-    Pattern:
-        One or more occurrences of the inner node (`...+`).
+    Args:
+        inner: The inner regex expression to repeat.
+        mode: The backtracking behavior (greedy, lazy, or possessive).
+
+    Returns:
+        A `Repeat` node.
 
     Example:
         pattern = ONE_OR_MORE(DIGIT)

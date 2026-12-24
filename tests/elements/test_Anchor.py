@@ -2,6 +2,7 @@ import sys
 from typing import Any
 
 import pytest
+from simplibs.exception import ParamError
 from simplibs.regex.compiler.RegexPattern import RegexPattern
 from simplibs.regex.elements.Anchor import Anchor, AnchorKind
 from simplibs.regex.elements.CharacterClass import CharacterClass
@@ -27,36 +28,33 @@ _PORTABLE_KINDS = [kind for kind in AnchorKind if kind.name != "END_STRING_PY314
     ],
 )
 def test_anchor_pattern(subtests: Any, kind: AnchorKind, expected: str) -> None:
-    """Test the pattern string of every portable Anchor kind."""
-    assert_pattern(subtests, Anchor(kind), expected)
+    assert_pattern(subtests, Anchor(kind), expected, verbose=False)
 
 
 @pytest.mark.parametrize("kind", _PORTABLE_KINDS)
 def test_anchor_fixed_length_is_zero(kind: AnchorKind) -> None:
-    """Test that every anchor is zero-width."""
     assert Anchor(kind).fixed_length() == 0
 
 
 def test_anchor_stores_kind() -> None:
-    """Test that the kind is kept on the instance."""
     assert Anchor(AnchorKind.START).kind is AnchorKind.START
 
 
 def test_anchor_invalid_kind() -> None:
-    """Test that anything other than an AnchorKind is rejected."""
-    with pytest.raises(TypeError):
+    with pytest.raises(ParamError) as error:
         Anchor("^")  # type: ignore[arg-type]
+    assert error.value.error_name == "REGEX_PARAM_INVALID_TYPE_ERROR"
+    assert error.value.label == "kind"
 
 
 def test_anchor_not_usable_in_char_class() -> None:
-    """Test that an anchor can never be an item of a CharacterClass."""
     assert Anchor._usable_in_char_class is False
-    with pytest.raises(TypeError):
+    with pytest.raises(ParamError) as error:
         CharacterClass(Anchor(AnchorKind.START))
+    assert error.value.error_name == "REGEX_CHARACTER_CLASS_ITEM_NOT_ALLOWED_ERROR"
 
 
 def test_start_is_line_start_only_with_multiline() -> None:
-    """Test that `^` follows MULTILINE while `\\A` never does."""
     start = Anchor(AnchorKind.START) + Literal("b")
     start_string = Anchor(AnchorKind.START_STRING) + Literal("b")
     multiline = frozenset({Flag.MULTILINE})
@@ -67,7 +65,6 @@ def test_start_is_line_start_only_with_multiline() -> None:
 
 
 def test_end_differs_from_end_string_before_trailing_newline() -> None:
-    """Test that `$` accepts a trailing newline and `\\Z` does not."""
     dollar = RegexPattern(Literal("a") + Anchor(AnchorKind.END))
     end_string = RegexPattern(Literal("a") + Anchor(AnchorKind.END_STRING))
 
@@ -77,7 +74,6 @@ def test_end_differs_from_end_string_before_trailing_newline() -> None:
 
 
 def test_word_boundaries() -> None:
-    """Test `\\b` and `\\B` against words inside longer text."""
     boundary = Anchor(AnchorKind.WORD_BOUNDARY)
     non_boundary = Anchor(AnchorKind.NON_WORD_BOUNDARY)
 
@@ -92,12 +88,11 @@ def test_word_boundaries() -> None:
 
 @pytest.mark.skipif(sys.version_info < (3, 14), reason="`\\z` needs Python 3.14+")
 def test_anchor_end_string_py314(subtests: Any) -> None:
-    """Test that `\\z` renders on Python 3.14+."""
-    assert_pattern(subtests, Anchor(AnchorKind.END_STRING_PY314), "\\z")
+    assert_pattern(subtests, Anchor(AnchorKind.END_STRING_PY314), "\\z", verbose=False)
 
 
 @pytest.mark.skipif(sys.version_info >= (3, 14), reason="`\\z` is valid on 3.14+")
 def test_anchor_end_string_py314_rejected_on_older_python() -> None:
-    """Test that `\\z` fails at construction, not later in re.compile."""
-    with pytest.raises(ValueError):
+    with pytest.raises(ParamError) as error:
         Anchor(AnchorKind.END_STRING_PY314)
+    assert error.value.error_name == "REGEX_ANCHOR_REQUIRES_PYTHON_314_ERROR"

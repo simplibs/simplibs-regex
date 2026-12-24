@@ -34,6 +34,8 @@ provide (`render`, `compile`, the operators) is built purely on top of that one
 abstract method, so any concrete node that implements it correctly gets the entire
 rest of this interface for free.
 
+Every error below is also a [`SimplibsRegexError`](README_REGEX_EXCEPTIONS.md).
+
 ---
 
 ## 🧭 Table of Contents
@@ -48,6 +50,7 @@ rest of this interface for free.
 * [`__or__` / `__ror__`](#__or__--__ror__)
 * [The `Precedence` enum](#the-precedence-enum)
 * [`__repr__` and class-level markers](#__repr__-and-class-level-markers)
+* [Immutability](#immutability)
 
 [⬅️ Back to main README](../README.md#-the-regex-class)
 
@@ -318,6 +321,24 @@ Two class attributes that subclasses may override, plus a debugging helper.
 ```python
 repr(Literal("abc"))   # -> "Literal('abc')"
 ```
+
+[▲ Back to top](#-table-of-contents)
+
+---
+
+## Immutability
+
+A built node never changes. Presets are single shared objects, so a change would reach every pattern that uses them.
+Build a new node with the values you need.
+
+```python
+DIGIT.kind = None      # -> raises: a built node cannot be changed
+```
+
+**Raises:**
+* `ParamError` (`REGEX_NODE_IMMUTABLE_ERROR`, also an `AttributeError`): an attribute of a built node is set again or deleted.
+
+**Your own node** sets each attribute once, in `__init__`, and may declare `__slots__`.
 
 [▲ Back to top](#-table-of-contents)
 

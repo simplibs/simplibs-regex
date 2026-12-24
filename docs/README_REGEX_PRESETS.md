@@ -22,6 +22,8 @@ or common and tedious/error-prone enough to retype correctly by hand (`HEX_DIGIT
 `CASE_INSENSITIVE`). Anything more specific is expected to be composed directly from
 the underlying mechanisms.
 
+Every error below is also a [`SimplibsRegexError`](README_REGEX_EXCEPTIONS.md).
+
 ---
 
 ## 🧭 Table of Contents

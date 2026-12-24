@@ -1,6 +1,6 @@
 # Outers
 from ...base_class import Regex
-from ...containers.Repeat import Repeat, RepeatMode
+from ...containers import Repeat, RepeatMode
 
 
 def BETWEEN(
@@ -8,14 +8,16 @@ def BETWEEN(
 ) -> Repeat:
     """Build a regex expression matching a bounded range of occurrences.
 
-    Init Params:
-        inner (Regex): The inner regex expression to repeat.
-        min_count (int): The minimum number of repetitions (inclusive).
-        max_count (int): The maximum number of repetitions (inclusive).
-        mode (RepeatMode): The backtracking behavior (greedy, lazy, or possessive).
+    A bounded range of repetitions (`...{min_count,max_count}`).
 
-    Pattern:
-        A bounded range of repetitions (`...{min_count,max_count}`).
+    Args:
+        inner: The inner regex expression to repeat.
+        min_count: The minimum number of repetitions (inclusive).
+        max_count: The maximum number of repetitions (inclusive).
+        mode: The backtracking behavior (greedy, lazy, or possessive).
+
+    Returns:
+        A `Repeat` node.
 
     Example:
         pattern = BETWEEN(DIGIT, 2, 4)

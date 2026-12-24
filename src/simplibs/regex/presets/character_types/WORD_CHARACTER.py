@@ -1,16 +1,13 @@
+from typing import Final
 # Outers
-from ...elements.CharacterType import CharacterType, CharacterTypeKind
+from ...elements import CharacterType, CharacterTypeKind
 
 
-WORD_CHARACTER = CharacterType(CharacterTypeKind.WORD_CHARACTER)
-"""Regex expression matching a word character.
+WORD_CHARACTER: Final = CharacterType(CharacterTypeKind.WORD_CHARACTER)
+r"""Regex expression matching a word character.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches any Unicode letter, digit, or underscore (`\\w`). Under the ASCII
-    flag only `a-z`, `A-Z`, `0-9` and `_`.
+Matches any Unicode letter, digit, or underscore (`\w`). Under the ASCII
+flag only `a-z`, `A-Z`, `0-9` and `_`.
 
 Example:
     WORD_CHARACTER

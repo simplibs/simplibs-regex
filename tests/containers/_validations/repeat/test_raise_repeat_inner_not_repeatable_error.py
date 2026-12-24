@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 
 from simplibs.exception import ParamError
@@ -6,6 +8,7 @@ from simplibs.regex.containers._validations import (
     raise_repeat_inner_not_repeatable_error,
 )
 from simplibs.regex.elements.Anchor import Anchor, AnchorKind
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
 @pytest.mark.parametrize(
@@ -17,20 +20,18 @@ from simplibs.regex.elements.Anchor import Anchor, AnchorKind
     ],
 )
 def test_raise_repeat_inner_not_repeatable_error_contract(
-    subtests,
-    inner,
+    subtests: Any,
+    inner: Any,
 ) -> None:
-    """Verify that raise_repeat_inner_not_repeatable_error raises ParamError
-    wrapping ValueError when Repeat receives a node a quantifier cannot follow."""
 
     node_type = type(inner).__name__
 
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_repeat_inner_not_repeatable_error,
         invalid_params=(inner,),
         exception_type=ParamError,
-        error_name="REPEAT_INNER_NOT_REPEATABLE_ERROR",
+        error_name="REGEX_REPEAT_INNER_NOT_REPEATABLE_ERROR",
         label="inner",
         expected="a node a quantifier can follow (not a bare Anchor)",
         value=inner,
@@ -42,6 +43,7 @@ def test_raise_repeat_inner_not_repeatable_error_contract(
             "An anchor is zero-width, so repeating it adds nothing — remove the Repeat.",
             f"If you really need it, wrap the node first: Repeat(Group({node_type}(...), capturing=False), ...)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

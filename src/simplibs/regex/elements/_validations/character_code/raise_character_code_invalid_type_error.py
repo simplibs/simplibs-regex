@@ -1,12 +1,14 @@
 from typing import Any, NoReturn
-from simplibs.exception import ValidationError
-from simplibs.regex.elements.enums import CharacterCodeKind
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
+from ...enums import CharacterCodeKind
 
 
 def raise_character_code_invalid_type_error(kind: CharacterCodeKind, value: Any) -> NoReturn:
-    """Raise a structured ValidationError when numeric char code value has an invalid type (like bool)."""
-    raise ValidationError(
-        error_name="CHAR_CODE_INVALID_TYPE",
+    """Raise a structured ParamError when numeric char code value has an invalid type (like bool)."""
+    raise ParamError(
+        error_name="REGEX_CHARACTER_CODE_INVALID_TYPE_ERROR",
         label="value",
         value=value,
         problem=(
@@ -18,7 +20,7 @@ def raise_character_code_invalid_type_error(kind: CharacterCodeKind, value: Any)
             "Provide an integer value instead of a boolean or other type.",
             "Example: CharacterCode(CharacterCodeKind.HEX, 0x41)",
         ),
-        exception=TypeError,
+        exception=(SimplibsRegexError, TypeError),
     )
 
 

@@ -1,5 +1,7 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_group_reference_numeric_out_of_range_error(
@@ -7,9 +9,9 @@ def raise_group_reference_numeric_out_of_range_error(
     low: int,
     high: int,
 ) -> NoReturn:
-    """Raise a structured ValidationError when numeric group reference is out of range (1-99)."""
-    raise ValidationError(
-        error_name="GROUP_REFERENCE_NUMERIC_OUT_OF_RANGE",
+    """Raise a structured ParamError when numeric group reference is out of range (1-99)."""
+    raise ParamError(
+        error_name="REGEX_GROUP_REFERENCE_NUMERIC_OUT_OF_RANGE_ERROR",
         label="id_or_name",
         value=value,
         problem=(
@@ -21,7 +23,7 @@ def raise_group_reference_numeric_out_of_range_error(
             f"Provide a group number between {low} and {high}, or use a named group reference.",
             "Example: GroupReference(5) or GroupReference('group_name')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

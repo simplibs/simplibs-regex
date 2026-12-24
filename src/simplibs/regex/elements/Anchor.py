@@ -1,12 +1,10 @@
 import sys
 # Outers
 from ..base_class import Regex
+from .._validations import raise_param_invalid_type_error
 # Inners
 from .enums import AnchorKind
-from ._validations import (
-    raise_anchor_requires_python_314_error,
-    raise_param_invalid_type_error
-)
+from ._validations import raise_anchor_requires_python_314_error
 
 # `\z` (AnchorKind.END_STRING_PY314) exists only from this version on.
 _PY314 = (3, 14)
@@ -73,13 +71,10 @@ _DESIGN_NOTES = """
 # Anchor — Zero-Width Position Assertion Atom
 
 ## One class, one enum — not six classes
-Mirrors the `Repeat`/`Group` decision from the mechanism review: six
-syntaxes (`^ $ \\A \\Z \\b \\B`) collapse to one parameterized class plus
-an enum, exactly the pattern `CharacterType` will also follow for
-`\\d \\D \\w \\W \\s \\S`. The public-facing presets (`START`, `END`,
-`START_STRING`, `WORD_BOUNDARY`, ...) are plain module-level `Anchor(...)`
-instances built once in `presets/anchors.py` — see that file once it
-exists.
+Six syntaxes collapse into one parameterized class plus an enum, the
+same shape as `CharacterType`. The public presets (`START`, `END`,
+`START_STRING`, `WORD_BOUNDARY`, ...) are ready `Anchor(...)` instances in
+`presets/anchors/`.
 
 ## `\\z` and the Python version guard
 `\\z` (end of the whole string, identical in meaning to `\\Z`) exists

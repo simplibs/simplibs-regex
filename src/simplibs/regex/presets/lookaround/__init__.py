@@ -10,7 +10,7 @@ _DESIGN_NOTES = """
 ## Purpose
 Provides lookaround assertion helpers (`LOOKAHEAD`, `LOOKBEHIND`, and their negative variants) built on top of the underlying `Lookaround` container.
 
-## Components Registry
+## Internal Components Registry
 
 | Component             | Type   | Description                                           |
 | :-------------------- | :----- | :---------------------------------------------------- |

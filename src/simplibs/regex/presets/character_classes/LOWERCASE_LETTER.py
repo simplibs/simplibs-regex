@@ -1,14 +1,11 @@
-from ...elements.CharacterClass import CharacterClass
-from ...elements.CharacterRange import CharacterRange
+from typing import Final
+# Outers
+from ...elements import CharacterClass, CharacterRange
 
-LOWERCASE_LETTER = CharacterClass(CharacterRange("a", "z"))
+LOWERCASE_LETTER: Final = CharacterClass(CharacterRange("a", "z"))
 """Regex expression matching a single lowercase ASCII letter.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches one character from `a` to `z` (`[a-z]`).
+Matches one character from `a` to `z` (`[a-z]`).
 
 Example:
     LOWERCASE_LETTER

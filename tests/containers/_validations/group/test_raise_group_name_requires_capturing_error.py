@@ -1,19 +1,20 @@
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.containers._validations import (
     raise_group_name_requires_capturing_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_group_name_requires_capturing_error_contract(subtests) -> None:
-    """Verify that raise_group_name_requires_capturing_error raises ValidationError wrapping ValueError."""
-    assert_exception_function(
+def test_raise_group_name_requires_capturing_error_contract(subtests: Any) -> None:
+    exc = assert_exception_function(
         subtests,
         raise_group_name_requires_capturing_error,
         invalid_params=(),
-        exception_type=ValidationError,
-        error_name="GROUP_NAME_REQUIRES_CAPTURING",
+        exception_type=ParamError,
+        error_name="REGEX_GROUP_NAME_REQUIRES_CAPTURING_ERROR",
         label="Group modifiers",
         value="name, capturing=False",
         problem=(
@@ -24,6 +25,7 @@ def test_raise_group_name_requires_capturing_error_contract(subtests) -> None:
         how_to_fix=(
             "Set `capturing=True` or omit `capturing` when providing a group `name`.",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

@@ -1,19 +1,20 @@
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.containers._validations import (
     raise_group_flags_require_non_capturing_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_group_flags_require_non_capturing_error_contract(subtests) -> None:
-    """Verify that raise_group_flags_require_non_capturing_error raises ValidationError wrapping ValueError."""
-    assert_exception_function(
+def test_raise_group_flags_require_non_capturing_error_contract(subtests: Any) -> None:
+    exc = assert_exception_function(
         subtests,
         raise_group_flags_require_non_capturing_error,
         invalid_params=(),
-        exception_type=ValidationError,
-        error_name="GROUP_FLAGS_REQUIRE_NON_CAPTURING",
+        exception_type=ParamError,
+        error_name="REGEX_GROUP_FLAGS_REQUIRE_NON_CAPTURING_ERROR",
         label="Group modifiers",
         value="flags, capturing=True",
         problem=(
@@ -24,6 +25,7 @@ def test_raise_group_flags_require_non_capturing_error_contract(subtests) -> Non
         how_to_fix=(
             "Set `capturing=False` when using `flags` or `flags_off`.",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

@@ -7,7 +7,7 @@ _DESIGN_NOTES = """
 ## Purpose
 Provides the `ANY` preset, a shared instance of `AnyCharacter` (the `.` wildcard).
 
-## Components Registry
+## Internal Components Registry
 
 | Component | Type   | Built on       | Description                                  |
 | :-------- | :----- | :------------- | :------------------------------------------- |

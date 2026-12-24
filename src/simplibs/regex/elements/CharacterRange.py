@@ -1,7 +1,7 @@
 # Outers
 from ..base_class import Regex
 # Inners
-from ._helpers import escape_char_class_char
+from ._tools import escape_char_class_char
 from ._validations import (
     raise_character_range_invalid_boundary_error,
     raise_character_range_start_after_end_error,

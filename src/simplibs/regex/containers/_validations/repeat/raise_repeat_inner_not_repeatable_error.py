@@ -1,5 +1,7 @@
 from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_repeat_inner_not_repeatable_error(
@@ -17,7 +19,7 @@ def raise_repeat_inner_not_repeatable_error(
     node_type = type(inner).__name__
 
     raise ParamError(
-        error_name="REPEAT_INNER_NOT_REPEATABLE_ERROR",
+        error_name="REGEX_REPEAT_INNER_NOT_REPEATABLE_ERROR",
         label="inner",
         expected="a node a quantifier can follow (not a bare Anchor)",
         value=inner,
@@ -29,7 +31,7 @@ def raise_repeat_inner_not_repeatable_error(
             "An anchor is zero-width, so repeating it adds nothing — remove the Repeat.",
             f"If you really need it, wrap the node first: Repeat(Group({node_type}(...), capturing=False), ...)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

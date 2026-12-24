@@ -1,11 +1,9 @@
 # Outers
 from ..base_class import Regex, Precedence
+from .._validations import raise_param_invalid_type_error
 # Inners
 from .enums import LookaroundDirection
-from ._validations import (
-    raise_variable_length_lookbehind_error,
-    raise_param_invalid_type_error
-)
+from ._validations import raise_variable_length_lookbehind_error
 
 
 class Lookaround(Regex):
@@ -49,11 +47,11 @@ class Lookaround(Regex):
 
         # 1. Parameter validation — types
         if not isinstance(inner, Regex):
-            raise_param_invalid_type_error("inner", inner)
+            raise_param_invalid_type_error("inner", "a Regex instance", inner)
         if not isinstance(direction, LookaroundDirection):
-            raise_param_invalid_type_error("direction", direction)
+            raise_param_invalid_type_error("direction", "a LookaroundDirection member", direction, "LookaroundDirection.AHEAD")
         if not isinstance(negate, bool):
-            raise_param_invalid_type_error("negate", negate)
+            raise_param_invalid_type_error("negate", "a bool", negate)
 
         # 2. Fail fast on a variable-length lookbehind, rather
         #    than deferring to re.compile()'s own, less specific error.

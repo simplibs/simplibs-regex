@@ -24,6 +24,8 @@ point: it checks `_usable_in_char_class` on every item it receives, so an atom t
 doesn't belong there (`Anchor`, `GroupReference`) is rejected at construction, not
 silently compiled into something misleading.
 
+Every error below is also a [`SimplibsRegexError`](README_REGEX_EXCEPTIONS.md).
+
 ---
 
 ## 🧭 Table of Contents
@@ -55,6 +57,10 @@ backslash plus an invisible character; the meaning for `re` is identical.
 **Usable in a `CharacterClass`:** only when exactly one character long — a longer
 `Literal` is rejected by `CharacterClass.__init__` (`[ab]` means "a or b," never the
 substring "ab").
+
+**Raises:**
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): `text` is not a `str`.
+* `ParamError` (`REGEX_LITERAL_EMPTY_ERROR`, also a `ValueError`): `text` is empty.
 
 **Example usage:**
 ```python
@@ -94,6 +100,10 @@ promises "this regex syntax, trust me" (verbatim).
 **Usable in a `CharacterClass`:** never — the escaping rules inside `[...]`
 cannot be verified for opaque text.
 
+**Raises:**
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): `text` is not a `str`.
+* `ParamError` (`REGEX_RAW_PATTERN_EMPTY_ERROR`, also a `ValueError`): `text` is empty.
+
 **Example usage:**
 ```python
 Literal("b.c").to_pattern()       # -> "b\.c"   — literal text
@@ -114,9 +124,9 @@ turns out not to need it), and `fixed_length()` is unconditionally `None` (so a
 risking a wrong guess about its width).
 
 ```python
-Lookaround(RawPattern(r"\d{3}"), direction=LookaroundDirection.BEHIND)
-# -> raises, even though "\d{3}" genuinely has a fixed length — RawPattern
-#    has no way to know that without parsing, so it declines rather than guesses
+Lookaround(RawPattern(r"\d{3}"), direction=LookaroundDirection.BEHIND)   # -> raises: a RawPattern has no known length
+
+# `\d{3}` does have a fixed length, but a RawPattern cannot know it without parsing
 ```
 
 [▲ Back to top](#-table-of-contents)
@@ -154,10 +164,8 @@ START                             # preset, see README_REGEX_PRESETS
 ```
 
 **Raises:**
-* `ValueError`: Constructing `Anchor(AnchorKind.END_STRING_PY314)` on an interpreter
-  below Python 3.14 fails immediately, naming the version requirement and pointing
-  at `END_STRING` (`\Z`) as the drop-in replacement — never deferred to `re.compile`'s
-  much less specific `bad escape \z`.
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): `kind` is not an `AnchorKind`.
+* `ParamError` (`REGEX_ANCHOR_REQUIRES_PYTHON_314_ERROR`, also a `ValueError`): `END_STRING_PY314` (`\z`) on an interpreter below 3.14; use `END_STRING` (`\Z`) instead.
 
 `fixed_length` is unconditionally `0` — every anchor is zero-width by definition.
 
@@ -202,6 +210,9 @@ A single character matching a built-in Unicode character class.
 **Usable in a `CharacterClass`:** always — these six retain their outside-the-class
 meaning when placed inside one (`[\d\s]` really does mean "a digit or whitespace").
 
+**Raises:**
+* `ParamError` (`REGEX_PARAM_INVALID_TYPE_ERROR`, also a `TypeError`): `kind` is not a `CharacterTypeKind`.
+
 **Example usage:**
 ```python
 CharacterType(CharacterTypeKind.DIGIT)   # -> "\d"
@@ -232,8 +243,9 @@ CharacterClass(CharacterRange("a", "z"))   # -> "[a-z]"
 ```
 
 **Raises:**
-* `TypeError`: Calling `.to_pattern()` directly (outside a `CharacterClass`) always
-  raises — there is no meaningful standalone rendering for a bare range.
+* `ParamError` (`REGEX_CHARACTER_RANGE_INVALID_BOUNDARY_ERROR`, also a `ValueError`): `start` or `end` is not a single character.
+* `ParamError` (`REGEX_CHARACTER_RANGE_START_AFTER_END_ERROR`, also a `ValueError`): `end` comes before `start`.
+* `ParamError` (`REGEX_CHARACTER_RANGE_NO_STANDALONE_PATTERN_ERROR`, also a `ValueError`): `.to_pattern()` is called outside a `CharacterClass`.
 
 `fixed_length` is `1`, for consistency, though this is only ever meaningful inside a
 `CharacterClass`, which already reports `1` for itself regardless of its items.
@@ -260,15 +272,20 @@ CharacterClass(DIGIT, WHITESPACE)                            # -> "[\d\s]"
 ```
 
 **Raises:**
-* `TypeError`: Any item with `_usable_in_char_class = False` (e.g. `Anchor`, `ANY`,
-  `GroupReference`) is rejected outright.
-* `ValueError`: A multi-character `Literal` item is rejected (see `Literal` above).
+* `ParamError` (`REGEX_CHARACTER_CLASS_EMPTY_ERROR`, also a `ValueError`): no item is given.
+* `ParamError` (`REGEX_CHARACTER_CLASS_ITEM_NOT_ALLOWED_ERROR`, also a `TypeError`): an item cannot stand inside `[...]` (e.g. `Anchor`, `ANY`, `GroupReference`).
+* `ParamError` (`REGEX_CHARACTER_CLASS_MULTI_CHARACTER_LITERAL_ERROR`, also a `ValueError`): a `Literal` item is longer than one character.
 
 **Under the hood** *(`to_pattern`)*:
 ```python
 def to_pattern(self) -> str:
+    # 1. Every item renders via its character-class-specific
+    #    fragment method, never via to_pattern() directly —
+    #    that is exactly the distinction to_char_class_fragment
+    #    exists to make.
     content = "".join(item.to_char_class_fragment() for item in self.items)
-    return f"{'[^' if self.negate else '['}{content}]"
+    prefix = "[^" if self.negate else "["
+    return f"{prefix}{content}]"
 ```
 
 Every item renders via `to_char_class_fragment()`, never `to_pattern()` directly —
@@ -295,6 +312,11 @@ Backreference to a previously captured group, by number or name.
 
 **Usable in a `CharacterClass`:** never — `\1` inside `[...]` is an octal escape, a
 genuinely different meaning from a backreference.
+
+**Raises:**
+* `ParamError` (`REGEX_GROUP_REFERENCE_INVALID_TYPE_ERROR`, also a `TypeError`): `id_or_name` is neither an `int` nor a `str`.
+* `ParamError` (`REGEX_GROUP_REFERENCE_INVALID_IDENTIFIER_ERROR`, also a `ValueError`): the name is not a valid identifier.
+* `ParamError` (`REGEX_GROUP_REFERENCE_NUMERIC_OUT_OF_RANGE_ERROR`, also a `ValueError`): the number is outside `1`–`99`.
 
 **Example usage:**
 ```python
@@ -344,10 +366,11 @@ CharacterCode(CharacterCodeKind.NAMED, "BULLET")     # -> "\N{BULLET}"
 ```
 
 **Raises:**
-* `ValueError`: A `value` outside the kind's range (e.g. `CharacterCode(HEX, 300)`).
-* `ValueError`: An unknown Unicode name for `NAMED` (e.g. `CharacterCode(CharacterCodeKind.NAMED, "NOPE")`),
-  or the name of a named sequence of several characters. Names are looked up exactly as `re` resolves
-  `\N{...}`, so the error comes at construction, not at compile time.
+* `ParamError` (`REGEX_CHARACTER_CODE_INVALID_KIND_ERROR`, also a `TypeError`): `kind` is not a `CharacterCodeKind`.
+* `ParamError` (`REGEX_CHARACTER_CODE_INVALID_TYPE_ERROR`, also a `TypeError`): `value` is not an `int` for a numeric kind.
+* `ParamError` (`REGEX_CHARACTER_CODE_INVALID_NAMED_VALUE_ERROR`, also a `ValueError`): `value` is not a `str` for `NAMED`.
+* `ParamError` (`REGEX_CHARACTER_CODE_OUT_OF_RANGE_ERROR`, also a `ValueError`): the number is outside the range of the kind.
+* `ParamError` (`REGEX_CHARACTER_CODE_UNKNOWN_NAME_ERROR`, also a `ValueError`): `re` does not know the name, or it is a named sequence of several characters.
 
 Octal renders zero-padded to exactly 3 digits (`\001`, never bare `\1`) to avoid any
 ambiguity with backreferences. `fixed_length` is unconditionally `1`.

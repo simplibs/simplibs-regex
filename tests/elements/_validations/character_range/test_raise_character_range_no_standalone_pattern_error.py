@@ -1,22 +1,20 @@
-"""
-Tests for raise_character_range_no_standalone_pattern_error — validation of standalone character range.
-"""
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.elements._validations import (
     raise_character_range_no_standalone_pattern_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_character_range_no_standalone_pattern_error_contract(subtests) -> None:
-    """Verify that raise_character_range_no_standalone_pattern_error raises ValidationError wrapping ValueError."""
-    assert_exception_function(
+def test_raise_character_range_no_standalone_pattern_error_contract(subtests: Any) -> None:
+    exc = assert_exception_function(
         subtests,
         raise_character_range_no_standalone_pattern_error,
         invalid_params=(),
-        exception_type=ValidationError,
-        error_name="CHARACTER_RANGE_NO_STANDALONE_PATTERN",
+        exception_type=ParamError,
+        error_name="REGEX_CHARACTER_RANGE_NO_STANDALONE_PATTERN_ERROR",
         label="CharacterRange",
         value="CharacterRange",
         problem=(
@@ -28,6 +26,7 @@ def test_raise_character_range_no_standalone_pattern_error_contract(subtests) ->
             "Wrap the CharacterRange inside a CharacterClass.",
             "Example: CharacterClass(CharacterRange('a', 'z'))",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

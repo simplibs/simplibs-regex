@@ -1,5 +1,7 @@
 from typing import Any, NoReturn
 from simplibs.exception import ValidationError
+# Outers
+from ...exceptions import SimplibsRegexError
 
 
 def raise_invalid_pattern_error(
@@ -20,7 +22,7 @@ def raise_invalid_pattern_error(
     node_type = type(node).__name__
 
     raise ValidationError(
-        error_name="INVALID_PATTERN_ERROR",
+        error_name="REGEX_COMPILER_INVALID_PATTERN_ERROR",
         label="pattern_string",
         expected="a valid regular expression pattern string",
         value=pattern_string,
@@ -33,7 +35,7 @@ def raise_invalid_pattern_error(
             "Inspect the generated pattern string for syntax or structural errors.",
             "Verify group names, quantifier boundaries, and escape sequences in the node tree.",
         ),
-        exception=err,
+        exception=(SimplibsRegexError, err),
     )
 
 

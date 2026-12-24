@@ -1,14 +1,11 @@
 import re
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 # Outers
 from ..base_class import Regex
-from ..flags.Flag import Flag
+from ..flags import Flag
+from .._validations import raise_param_invalid_type_error
 # Inners
-from ._validations import (
-    raise_invalid_pattern_error,
-    raise_invalid_locale_error,
-    raise_param_invalid_type_error
-)
+from ._validations import raise_invalid_pattern_error
 
 
 class RegexPattern:
@@ -43,19 +40,15 @@ class RegexPattern:
 
         # 1. Parameter validation — types
         if not isinstance(node, Regex):
-            raise_param_invalid_type_error("node", node)
+            raise_param_invalid_type_error("node", "a Regex instance", node)
         if not isinstance(flags, (set, frozenset)) or not all(isinstance(f, Flag) for f in flags):
-            raise_param_invalid_type_error("flags", flags)
+            raise_param_invalid_type_error("flags", "a set or frozenset of Flag members", flags, "frozenset({Flag.IGNORECASE})")
         if not isinstance(description, str):
-            raise_param_invalid_type_error("description", description)
+            raise_param_invalid_type_error("description", "a str", description)
         if not isinstance(lazy, bool):
-            raise_param_invalid_type_error("lazy", lazy)
+            raise_param_invalid_type_error("lazy", "a bool", lazy)
 
-        # 2. Parameter validation — LOCALE cannot be used with str patterns
-        if Flag.LOCALE in flags:
-            raise_invalid_locale_error(flags)
-
-        # 3. Parameter assignment
+        # 2. Parameter assignment
         self.node = node
         self.flags = frozenset(flags)
         self.description = description
@@ -63,7 +56,7 @@ class RegexPattern:
         self._pattern_string: str | None = None
         self._compiled: re.Pattern[str] | None = None
 
-        # 4. Eager compilation (the default) — fail fast at construction time
+        # 3. Eager compilation (the default) — fail fast at construction time
         if not self.lazy:
             self._ensure_compiled()
 
@@ -88,10 +81,11 @@ class RegexPattern:
 
         # 4. Compile the pattern, wrapping any compile failure into a structured
         #    diagnostic. `re.compile` raises ValueError (not re.error) for
-        #    incompatible flags such as ASCII together with UNICODE.
+        #    incompatible flags such as ASCII together with UNICODE, and
+        #    OverflowError for a repetition count above its limit.
         try:
             self._compiled = re.compile(pattern_string, combined_flags)
-        except (re.error, ValueError) as err:
+        except (re.error, ValueError, OverflowError) as err:
             raise_invalid_pattern_error(self.node, pattern_string, err)
 
         # 5. Cache the pattern string
@@ -134,19 +128,23 @@ class RegexPattern:
             return self.compiled.fullmatch(text, pos)
         return self.compiled.fullmatch(text, pos, endpos)
 
-    def findall(self, text: str) -> list[Any]:
+    def findall(self, text: str, pos: int = 0, endpos: int | None = None) -> list[Any]:
         """Return all non-overlapping matches of pattern in string, as a list of strings or tuples."""
-        return self.compiled.findall(text)
+        if endpos is None:
+            return self.compiled.findall(text, pos)
+        return self.compiled.findall(text, pos, endpos)
 
-    def finditer(self, text: str) -> Iterator["re.Match[str]"]:
+    def finditer(self, text: str, pos: int = 0, endpos: int | None = None) -> Iterator["re.Match[str]"]:
         """Return an iterator yielding match objects over all non-overlapping matches for the pattern in string."""
-        return self.compiled.finditer(text)
+        if endpos is None:
+            return self.compiled.finditer(text, pos)
+        return self.compiled.finditer(text, pos, endpos)
 
-    def sub(self, repl: str, text: str, count: int = 0) -> str:
+    def sub(self, repl: "str | Callable[[re.Match[str]], str]", text: str, count: int = 0) -> str:
         """Return the string obtained by replacing the leftmost non-overlapping occurrences of pattern in string by replacement."""
         return self.compiled.sub(repl, text, count)
 
-    def subn(self, repl: str, text: str, count: int = 0) -> tuple[str, int]:
+    def subn(self, repl: "str | Callable[[re.Match[str]], str]", text: str, count: int = 0) -> tuple[str, int]:
         """Return a tuple of (new_string, number_of_subs_made) using the replacement."""
         return self.compiled.subn(repl, text, count)
 

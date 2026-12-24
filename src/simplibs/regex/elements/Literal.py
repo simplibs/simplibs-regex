@@ -1,13 +1,10 @@
 import re
 # Outers
 from ..base_class import Regex
+from .._validations import raise_param_invalid_type_error
 # Inners
-from ._helpers import escape_char_class_char, escape_control_character
-from ._validations import (
-    raise_literal_empty_error,
-    raise_literal_not_single_char_error,
-    raise_param_invalid_type_error
-)
+from ._tools import escape_char_class_char, escape_control_character
+from ._validations import raise_literal_empty_error, raise_literal_not_single_char_error
 
 
 class Literal(Regex):

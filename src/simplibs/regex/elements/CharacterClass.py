@@ -1,11 +1,11 @@
 # Outers
 from ..base_class import Regex
-from .Literal import Literal
 # Inners
+from .Literal import Literal
 from ._validations import (
     raise_character_class_empty_error,
     raise_character_class_item_not_allowed_error,
-    raise_multi_character_literal_in_char_class_error,
+    raise_multi_character_literal_in_character_class_error,
 )
 
 
@@ -58,7 +58,7 @@ class CharacterClass(Regex):
             if not isinstance(item, Regex) or not item._usable_in_char_class:
                 raise_character_class_item_not_allowed_error(item)
             if isinstance(item, Literal) and len(item.text) != 1:
-                raise_multi_character_literal_in_char_class_error(item.text)
+                raise_multi_character_literal_in_character_class_error(item.text)
 
         # 3. Parameter assignment
         self.items: tuple[Regex, ...] = items
@@ -95,9 +95,8 @@ _DESIGN_NOTES = """
 `__init__` is the single enforcement point: every item must
 be a `Regex` instance with `_usable_in_char_class = True`, checked via
 `isinstance` + attribute check — deliberately the same procedural-check
-shape `Rule.__and__` already uses for `__not_rule__`, as flagged back in
-`Regex`'s own design notes as the intentional choice over a fully
-separate type hierarchy. A `Literal` additionally gets its OWN,
+shape `Rule.__and__` uses for `__not_rule__`, chosen over a separate
+type hierarchy (see the notes of `Regex`). A `Literal` additionally gets its OWN,
 length-specific check here (`len(item.text) != 1`), because
 `_usable_in_char_class` is a per-CLASS flag and cannot express a
 per-INSTANCE constraint — a `Literal("a")` is fine, a `Literal("ab")` is
@@ -125,9 +124,7 @@ which must ask their children.
 
 ## No nesting — deliberately not revisited here
 Python's `re` does not support a `CharacterClass` containing another
-`CharacterClass` (the raw catalog's konverzace 4 flags this explicitly
-as a documented non-feature, not an oversight). `CharacterClass` simply
-never sets `_usable_in_char_class = True` on itself, so attempting
-`CharacterClass(CharacterClass(...))` is rejected by the ordinary item
-check above with no special-case code needed for the nested case.
+`CharacterClass`. `CharacterClass` never sets `_usable_in_char_class = True`
+on itself, so `CharacterClass(CharacterClass(...))` is rejected by the
+ordinary item check with no special-case code.
 """

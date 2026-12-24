@@ -1,5 +1,7 @@
 from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_conditional_invalid_numeric_id_error(
@@ -14,7 +16,7 @@ def raise_conditional_invalid_numeric_id_error(
         ParamError: Always.
     """
     raise ParamError(
-        error_name="CONDITIONAL_INVALID_NUMERIC_ID_ERROR",
+        error_name="REGEX_CONDITIONAL_INVALID_NUMERIC_ID_ERROR",
         label="id_or_name",
         expected="a positive integer (>= 1)",
         value=id_or_name,
@@ -26,7 +28,7 @@ def raise_conditional_invalid_numeric_id_error(
             "Provide a valid group number starting from 1 (e.g., 1, 2, 3).",
             "Example: Conditional(1, Literal('yes'), Literal('no'))",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

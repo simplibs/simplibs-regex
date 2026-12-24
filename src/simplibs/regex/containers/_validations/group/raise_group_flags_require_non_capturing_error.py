@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_group_flags_require_non_capturing_error() -> NoReturn:
-    """Raise a structured ValidationError when scoped flags are combined with capturing=True."""
-    raise ValidationError(
-        error_name="GROUP_FLAGS_REQUIRE_NON_CAPTURING",
+    """Raise a structured ParamError when scoped flags are combined with capturing=True."""
+    raise ParamError(
+        error_name="REGEX_GROUP_FLAGS_REQUIRE_NON_CAPTURING_ERROR",
         label="Group modifiers",
         value="flags, capturing=True",
         problem=(
@@ -13,10 +15,8 @@ def raise_group_flags_require_non_capturing_error() -> NoReturn:
             "Scoped flag groups in Python regex cannot capture text.",
         ),
         expected="capturing=False when scoped flags are specified.",
-        how_to_fix=(
-            "Set `capturing=False` when using `flags` or `flags_off`.",
-        ),
-        exception=ValueError,
+        how_to_fix="Set `capturing=False` when using `flags` or `flags_off`.",
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

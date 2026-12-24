@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_literal_empty_error() -> NoReturn:
-    """Raise a structured ValidationError when literal text is empty."""
-    raise ValidationError(
-        error_name="LITERAL_EMPTY",
+    """Raise a structured ParamError when literal text is empty."""
+    raise ParamError(
+        error_name="REGEX_LITERAL_EMPTY_ERROR",
         label="text",
         value="",
         problem=(
@@ -17,7 +19,7 @@ def raise_literal_empty_error() -> NoReturn:
             "Provide a non-empty string for the Literal element.",
             "Example: Literal('text')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

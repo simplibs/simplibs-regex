@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_character_range_no_standalone_pattern_error() -> NoReturn:
-    """Raise a structured ValidationError when CharacterRange.to_pattern() is called."""
-    raise ValidationError(
-        error_name="CHARACTER_RANGE_NO_STANDALONE_PATTERN",
+    """Raise a structured ParamError when CharacterRange.to_pattern() is called."""
+    raise ParamError(
+        error_name="REGEX_CHARACTER_RANGE_NO_STANDALONE_PATTERN_ERROR",
         label="CharacterRange",
         value="CharacterRange",
         problem=(
@@ -17,7 +19,7 @@ def raise_character_range_no_standalone_pattern_error() -> NoReturn:
             "Wrap the CharacterRange inside a CharacterClass.",
             "Example: CharacterClass(CharacterRange('a', 'z'))",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

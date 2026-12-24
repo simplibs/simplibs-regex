@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 import re
 
@@ -6,6 +8,7 @@ from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.compiler._validations import (
     raise_invalid_pattern_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
 @pytest.mark.parametrize(
@@ -17,12 +20,10 @@ from simplibs.regex.compiler._validations import (
     ],
 )
 def test_raise_invalid_pattern_error_contract(
-    subtests,
-    node,
-    pattern_string,
+    subtests: Any,
+    node: str,
+    pattern_string: str,
 ) -> None:
-    """Verify that raise_invalid_pattern_error raises ValidationError
-    wrapping the underlying re.error when regex compilation fails."""
 
     try:
         re.compile(pattern_string)
@@ -33,12 +34,12 @@ def test_raise_invalid_pattern_error_contract(
 
     node_type = type(node).__name__
 
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_invalid_pattern_error,
         invalid_params=(node, pattern_string, original_err),
         exception_type=ValidationError,
-        error_name="INVALID_PATTERN_ERROR",
+        error_name="REGEX_COMPILER_INVALID_PATTERN_ERROR",
         label="pattern_string",
         expected="a valid regular expression pattern string",
         value=pattern_string,
@@ -51,6 +52,7 @@ def test_raise_invalid_pattern_error_contract(
             "Inspect the generated pattern string for syntax or structural errors.",
             "Verify group names, quantifier boundaries, and escape sequences in the node tree.",
         ),
-        exception=original_err,
+        exception=(SimplibsRegexError, original_err),
         verbose=False,
     )
+    assert isinstance(exc, re.error)

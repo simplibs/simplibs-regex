@@ -1,14 +1,12 @@
-from ...elements.Literal import Literal
+from typing import Final
+# Outers
+from ...elements import Literal
 
-NEWLINE = Literal("\n")
-"""Regex expression matching a newline character.
+NEWLINE: Final = Literal("\n")
+r"""Regex expression matching a newline character.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the real newline character (`\\n`) exactly once — the character
-    itself, not a two-character escape text.
+Matches the real newline character (`\n`) exactly once — the character
+itself, not a two-character escape text.
 
 Example:
     NEWLINE

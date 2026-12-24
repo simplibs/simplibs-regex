@@ -1,11 +1,11 @@
 # Outers
 from ..base_class import Regex, Precedence
+from .._validations import raise_param_invalid_type_error
 # Inners
 from ._validations import (
     raise_param_not_identifier_error,
     raise_conditional_invalid_numeric_id_error,
     raise_conditional_invalid_id_type_error,
-    raise_param_invalid_type_error
 )
 
 
@@ -51,9 +51,9 @@ class Conditional(Regex):
 
         # 4. Parameter validation — branches
         if not isinstance(yes, Regex):
-            raise_param_invalid_type_error("yes", yes)
+            raise_param_invalid_type_error("yes", "a Regex instance", yes)
         if no is not None and not isinstance(no, Regex):
-            raise_param_invalid_type_error("no", no)
+            raise_param_invalid_type_error("no", "a Regex instance or None", no)
 
         # 5. Parameter assignment
         self.id_or_name = id_or_name

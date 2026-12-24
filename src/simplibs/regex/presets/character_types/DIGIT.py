@@ -1,16 +1,13 @@
+from typing import Final
 # Outers
-from ...elements.CharacterType import CharacterType, CharacterTypeKind
+from ...elements import CharacterType, CharacterTypeKind
 
 
-DIGIT = CharacterType(CharacterTypeKind.DIGIT)
-"""Regex expression matching a single decimal digit.
+DIGIT: Final = CharacterType(CharacterTypeKind.DIGIT)
+r"""Regex expression matching a single decimal digit.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches any Unicode decimal digit (`\\d`): `0`-`9` and digits of other
-    scripts. Compile with the ASCII flag to restrict it to `0`-`9`.
+Matches any Unicode decimal digit (`\d`): `0`-`9` and digits of other
+scripts. Compile with the ASCII flag to restrict it to `0`-`9`.
 
 Example:
     DIGIT

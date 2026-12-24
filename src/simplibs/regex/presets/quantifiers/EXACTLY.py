@@ -1,17 +1,19 @@
 # Outers
 from ...base_class import Regex
-from ...containers.Repeat import Repeat
+from ...containers import Repeat
 
 
 def EXACTLY(inner: Regex, count: int) -> Repeat:
     """Build a regex expression matching an exact count of occurrences.
 
-    Init Params:
-        inner (Regex): The inner regex expression to repeat.
-        count (int): The exact number of times the inner expression must repeat.
+    An exact number of repetitions (`...{count}`).
 
-    Pattern:
-        An exact number of repetitions (`...{count}`).
+    Args:
+        inner: The inner regex expression to repeat.
+        count: The exact number of times the inner expression must repeat.
+
+    Returns:
+        A `Repeat` node.
 
     Example:
         pattern = EXACTLY(DIGIT, 3)

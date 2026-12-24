@@ -1,15 +1,12 @@
+from typing import Final
 # Outers
-from ...elements.Anchor import Anchor, AnchorKind
+from ...elements import Anchor, AnchorKind
 
 
-NON_WORD_BOUNDARY = Anchor(AnchorKind.NON_WORD_BOUNDARY)
-"""Regex expression matching a non-word boundary.
+NON_WORD_BOUNDARY: Final = Anchor(AnchorKind.NON_WORD_BOUNDARY)
+r"""Regex expression matching a non-word boundary.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches a zero-width position that is not a word boundary (`\\B`).
+Matches a zero-width position that is not a word boundary (`\B`).
 
 Example:
     NON_WORD_BOUNDARY

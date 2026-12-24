@@ -1,5 +1,7 @@
 from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_param_not_identifier_error(
@@ -17,7 +19,7 @@ def raise_param_not_identifier_error(
         ParamError: Always.
     """
     raise ParamError(
-        error_name="PARAM_NOT_IDENTIFIER_ERROR",
+        error_name="REGEX_PARAM_NOT_IDENTIFIER_ERROR",
         label=param_name,
         expected="a valid Python identifier string",
         value=value,
@@ -29,7 +31,7 @@ def raise_param_not_identifier_error(
             f"Provide a valid Python identifier string for parameter '{param_name}'.",
             "Example: use alphanumeric characters and underscores (e.g., 'my_group', 'target1').",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

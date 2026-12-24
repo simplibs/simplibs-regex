@@ -1,11 +1,13 @@
 from typing import Any, NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_group_reference_invalid_type_error(value: Any) -> NoReturn:
-    """Raise a structured ValidationError when group reference type is invalid (e.g. bool)."""
-    raise ValidationError(
-        error_name="GROUP_REFERENCE_INVALID_TYPE",
+    """Raise a structured ParamError when group reference type is invalid (e.g. bool)."""
+    raise ParamError(
+        error_name="REGEX_GROUP_REFERENCE_INVALID_TYPE_ERROR",
         label="id_or_name",
         value=value,
         problem=(
@@ -17,7 +19,7 @@ def raise_group_reference_invalid_type_error(value: Any) -> NoReturn:
             "Provide an integer or a string instead of a boolean or other type.",
             "Example: GroupReference(1) or GroupReference('year')",
         ),
-        exception=TypeError,
+        exception=(SimplibsRegexError, TypeError),
     )
 
 

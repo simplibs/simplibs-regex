@@ -1,11 +1,13 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_group_name_requires_capturing_error() -> NoReturn:
-    """Raise a structured ValidationError when a named group has capturing=False."""
-    raise ValidationError(
-        error_name="GROUP_NAME_REQUIRES_CAPTURING",
+    """Raise a structured ParamError when a named group has capturing=False."""
+    raise ParamError(
+        error_name="REGEX_GROUP_NAME_REQUIRES_CAPTURING_ERROR",
         label="Group modifiers",
         value="name, capturing=False",
         problem=(
@@ -13,10 +15,8 @@ def raise_group_name_requires_capturing_error() -> NoReturn:
             "Python's `re` named groups are inherently capturing constructs.",
         ),
         expected="capturing=True when a group name is specified.",
-        how_to_fix=(
-            "Set `capturing=True` or omit `capturing` when providing a group `name`.",
-        ),
-        exception=ValueError,
+        how_to_fix="Set `capturing=True` or omit `capturing` when providing a group `name`.",
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

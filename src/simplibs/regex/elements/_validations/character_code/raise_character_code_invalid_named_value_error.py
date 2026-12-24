@@ -1,11 +1,13 @@
 from typing import Any, NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_character_code_invalid_named_value_error(value: Any) -> NoReturn:
-    """Raise a structured ValidationError when a named character code value is empty or invalid."""
-    raise ValidationError(
-        error_name="CHAR_CODE_INVALID_NAMED_VALUE",
+    """Raise a structured ParamError when a named character code value is empty or invalid."""
+    raise ParamError(
+        error_name="REGEX_CHARACTER_CODE_INVALID_NAMED_VALUE_ERROR",
         label="value",
         value=value,
         problem=(
@@ -17,7 +19,7 @@ def raise_character_code_invalid_named_value_error(value: Any) -> NoReturn:
             "Provide a valid non-empty string for the character name.",
             "Example: CharacterCode(CharacterCodeKind.NAMED, 'BULLET')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

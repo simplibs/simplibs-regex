@@ -1,14 +1,11 @@
-from ...elements.CharacterClass import CharacterClass
-from ...elements.CharacterRange import CharacterRange
+from typing import Final
+# Outers
+from ...elements import CharacterClass, CharacterRange
 
-UPPERCASE_LETTER = CharacterClass(CharacterRange("A", "Z"))
+UPPERCASE_LETTER: Final = CharacterClass(CharacterRange("A", "Z"))
 """Regex expression matching a single uppercase ASCII letter.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches one character from `A` to `Z` (`[A-Z]`).
+Matches one character from `A` to `Z` (`[A-Z]`).
 
 Example:
     UPPERCASE_LETTER

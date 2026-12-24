@@ -1,15 +1,12 @@
+from typing import Final
 # Outers
-from ...elements.Anchor import Anchor, AnchorKind
+from ...elements import Anchor, AnchorKind
 
 
-START_STRING = Anchor(AnchorKind.START_STRING)
-"""Regex expression matching the absolute start of the string.
+START_STRING: Final = Anchor(AnchorKind.START_STRING)
+r"""Regex expression matching the absolute start of the string.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the absolute start of the entire text (`\\A`), unaffected by multiline mode.
+Matches the absolute start of the entire text (`\A`), unaffected by multiline mode.
 
 Example:
     START_STRING

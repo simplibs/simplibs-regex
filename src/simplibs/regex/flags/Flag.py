@@ -15,7 +15,6 @@ class Flag(Enum):
 
     ASCII = "a"
     IGNORECASE = "i"
-    LOCALE = "L"
     MULTILINE = "m"
     DOTALL = "s"
     UNICODE = "u"
@@ -30,7 +29,6 @@ class Flag(Enum):
 _RE_FLAG_TABLE: dict[Flag, _re.RegexFlag] = {
     Flag.ASCII: _re.ASCII,
     Flag.IGNORECASE: _re.IGNORECASE,
-    Flag.LOCALE: _re.LOCALE,
     Flag.MULTILINE: _re.MULTILINE,
     Flag.DOTALL: _re.DOTALL,
     Flag.UNICODE: _re.UNICODE,
@@ -42,7 +40,7 @@ _DESIGN_NOTES = """
 # Flag — Inline / Compile-Time Regex Flags
 
 ## Why this is an Enum living outside the Regex hierarchy
-`re.DEBUG` and `re.NOFLAG` from the raw catalog are deliberately excluded
+`re.DEBUG` and `re.NOFLAG` are deliberately excluded
 — `DEBUG` has no inline form at all, and `NOFLAG` is just
 the value `0`, not a flag a caller would ever compose with others.
 Everything else maps 1:1 between its inline letter and its `re` module
@@ -51,4 +49,7 @@ by `Group`'s inline rendering (the `.value` letter) and by
 `RegexPattern.compile`'s top-level `flags=` (the `.re_flag` OR-ed
 together), so the two call sites never risk disagreeing about what a
 given `Flag` member means.
+
+`re.LOCALE` is left out too: `re` accepts it only for bytes patterns, and this
+library builds `str` patterns.
 """

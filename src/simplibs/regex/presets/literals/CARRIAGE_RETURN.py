@@ -1,14 +1,12 @@
-from ...elements.Literal import Literal
+from typing import Final
+# Outers
+from ...elements import Literal
 
-CARRIAGE_RETURN = Literal("\r")
-"""Regex expression matching a carriage return character.
+CARRIAGE_RETURN: Final = Literal("\r")
+r"""Regex expression matching a carriage return character.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the real carriage return character (`\\r`) exactly once — the character
-    itself, not a two-character escape text.
+Matches the real carriage return character (`\r`) exactly once — the character
+itself, not a two-character escape text.
 
 Example:
     CARRIAGE_RETURN

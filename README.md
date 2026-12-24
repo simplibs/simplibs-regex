@@ -3,67 +3,50 @@
 [![PyPI](https://img.shields.io/pypi/v/simplibs-regex)](https://pypi.org/project/simplibs-regex/)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![Licence](https://img.shields.io/badge/licence-MIT-green)](https://github.com/simplibs/simplibs-regex/blob/main/LICENSE)
+[![tests](https://github.com/simplibs/simplibs-regex/actions/workflows/tests.yml/badge.svg)](https://github.com/simplibs/simplibs-regex/actions)
 
 **Compose regular expressions as Python code — no regex syntax required.**
 
 A lightweight Python library that lets you build regular expressions out of small,
 composable `Regex` objects instead of a raw pattern string. Nodes combine with plain
-Python operators (`+`, `|`) and constructors, each syntax *family* Python's `re`
-supports (quantifiers, groups, lookarounds) collapses into one parameterized
-mechanism instead of dozens of special cases, and the whole tree compiles down to a
-real, ordinary `re.Pattern` when you're done.
+Python operators (`+`, `|`) and constructors, each syntax *family* of Python's `re`
+(quantifiers, groups, lookarounds) collapses into one parameterized mechanism, and the
+whole tree compiles to a real, ordinary `re.Pattern` when you are done.
 
 ```python
-from simplibs.regex.elements import Literal
-from simplibs.regex.presets.character_types import DIGIT
-from simplibs.regex.presets.quantifiers import ONE_OR_MORE
-from simplibs.regex.presets.groups import NAMED_GROUP
-from simplibs.regex.compiler import RegexPattern
+from simplibs.regex import DIGIT, NAMED_GROUP, ONE_OR_MORE, Literal, RegexPattern
 
-year = NAMED_GROUP(ONE_OR_MORE(DIGIT), "year")
-pattern = Literal("born:") + Literal(" ") + year
+year = NAMED_GROUP(ONE_OR_MORE(DIGIT), "year")     # a named piece you can reuse
+pattern = RegexPattern(Literal("born: ") + year)
 
-compiled = RegexPattern(pattern)
-compiled.search("born: 2026 in Prague").group("year")  # -> "2026"
+pattern.search("born: 2026 in Prague").group("year")   # -> "2026"
 ```
 
-> `simplibs-regex` builds directly on the same architectural pattern as
-> [`simplibs-rules`](https://pypi.org/project/simplibs-rules/) (a `Rule` base class +
-> composable containers + presets) and
-> [`simplibs-actions`](https://pypi.org/project/simplibs-actions/) — if either of
-> those is familiar, this library's shape will be too.
+> `simplibs-regex` follows the same architectural pattern as
+> [`simplibs-rules`](https://pypi.org/project/simplibs-rules/) (a base class,
+> composable containers and presets). If that one is familiar, this library's shape will be too.
 
 ---
 
 ## 🧭 The Core Philosophy
 
-Writing a raw regex string means holding an entire, terse, write-only syntax in your
-head at once — precedence rules, six different group syntaxes, escape sequences that
-mean different things inside `[...]` than outside it. `simplibs-regex` replaces that
-string with a small tree of ordinary Python objects: each node is independently
-named, typed, and validated, and the tree composes with `+` (concatenation) and `|`
-(alternation) the same way arithmetic expressions do.
+Writing a raw regex string means holding a terse, write-only syntax in your head at once:
+precedence rules, six different group syntaxes, escape sequences that mean different
+things inside `[...]` than outside it. `simplibs-regex` takes those traps seriously:
 
-Every syntax *family* — not just every syntax — is represented by exactly one
-mechanism. Fourteen quantifier spellings (`*` `+` `?` `{n}` `{n,}` `{m,n}` ×
-greedy/lazy/possessive) become one `Repeat(min, max, mode)`. Six group spellings
-become one `Group(capturing, name, atomic, flags, flags_off)`. Four lookaround
-spellings become one `Lookaround(direction, negate)`. This is deliberate: the goal is
-never to add a new class for every distinct piece of regex syntax, but to find the
-smallest set of genuinely different *mechanisms* and expose every syntax variant as a
-parameter or a named preset on top of one of them.
+* **Objects, not a string.** Each node is named, typed and validated, and nodes compose with `+` and `|`.
+* **One mechanism per family.** Fourteen quantifier spellings are one `Repeat`, six group spellings one `Group`,
+  four lookaround spellings one `Lookaround`.
+* **Refused early.** An invalid combination is rejected when you build it, not later inside `re.compile()`.
+* **Wrapping only when needed.** Precedence decides where `(?:...)` goes, so you never count parentheses.
+* **Built once, never changed.** Nodes are immutable, so a shared preset is safe in any number of patterns.
+* **Errors that explain.** Every error names the parameter, what was expected and how to fix it.
 
 ```python
-Repeat(Literal("ab"), min=3, max=3)                  # -> "(?:ab){3}"
-Group(DIGIT, name="year")                             # -> "(?P<year>\d)"
-Lookaround(Literal("USD"), direction=BEHIND)           # -> "(?<=USD)"
-```
+from simplibs.regex import DIGIT, ZERO_OR_MORE, LOOKBEHIND
 
-Invalid combinations are rejected the moment you try to build them — a
-variable-length lookbehind, a `Group` that tries to be both named and flag-scoped, a
-`CharacterClass` item that doesn't belong there — rather than compiling into
-something that only fails later, confusingly, inside `re.compile()`. Wrong argument types
-are rejected the same way, with a message that names the parameter and the expected type.
+LOOKBEHIND(ZERO_OR_MORE(DIGIT))   # -> raises: a lookbehind needs a fixed length
+```
 
 ---
 
@@ -73,8 +56,12 @@ are rejected the same way, with a message that names the parameter and the expec
 pip install simplibs-regex
 ```
 
-Requires Python 3.11+. Runtime dependency (installed automatically): the simplibs
-`exception` library (structured error messages).
+Requires Python 3.11+. The only runtime dependency (installed automatically) is
+[`simplibs-exception`](https://pypi.org/project/simplibs-exception/), used for the error cards.
+The test helper in `simplibs.regex.testing` needs pytest: `pip install simplibs-regex[testing]`.
+
+> ⚠️ **Migration note (1.0.0).** All error names now start with `REGEX_` and `Flag.LOCALE` is gone.
+> See the [CHANGELOG](https://github.com/simplibs/simplibs-regex/blob/main/CHANGELOG.md).
 
 ---
 
@@ -83,35 +70,42 @@ Requires Python 3.11+. Runtime dependency (installed automatically): the simplib
 ### Level 1: Build a tree, get a pattern string
 
 ```python
-from simplibs.regex.elements import Literal
-from simplibs.regex.presets.character_types import DIGIT
-from simplibs.regex.presets.quantifiers import ONE_OR_MORE
+from simplibs.regex import DIGIT, ONE_OR_MORE, Literal
 
 phone = Literal("+1-") + ONE_OR_MORE(DIGIT)
-phone.to_pattern()   # -> "\+1\-\d+"
+phone.to_pattern()   # -> '\\+1\\-\\d+'
 ```
 
 ### Level 2: Compile and use it like any `re.Pattern`
 
 ```python
-from simplibs.regex.compiler import RegexPattern
+from simplibs.regex import DIGIT, ONE_OR_MORE, Literal, RegexPattern
 
-pattern = RegexPattern(phone)
-pattern.search("call +1-5551234")  # -> a re.Match object
-pattern.findall("+1-111 and +1-222")  # -> ["+1-111", "+1-222"]
+pattern = RegexPattern(Literal("+1-") + ONE_OR_MORE(DIGIT))
+pattern.findall("+1-111 and +1-222")   # -> ['+1-111', '+1-222']
 ```
 
-### Level 3: Compose groups, quantifiers, and lookarounds together
+### Level 3: Groups, quantifiers, lookarounds and flags together
 
 ```python
-from simplibs.regex.presets.groups import NAMED_GROUP
-from simplibs.regex.presets.lookaround import LOOKBEHIND
-from simplibs.regex.presets.quantifiers import ONE_OR_MORE
-from simplibs.regex.flags.Flag import Flag
+from simplibs.regex import (
+    DIGIT, LOOKBEHIND, NAMED_GROUP, ONE_OR_MORE, Flag, Literal, RegexPattern,
+)
 
 price = LOOKBEHIND(Literal("$")) + NAMED_GROUP(ONE_OR_MORE(DIGIT), "amount")
-pattern = RegexPattern(price, flags=frozenset({Flag.MULTILINE}))
-pattern.search("Total: $42").group("amount")   # -> "42"
+pattern = RegexPattern(price, flags={Flag.MULTILINE})
+pattern.search("Total: $42").group("amount")   # -> '42'
+```
+
+### Level 4: Catch what the library refuses
+
+```python
+from simplibs.regex import DIGIT, Repeat, SimplibsRegexError
+
+try:
+    Repeat(DIGIT, min=3, max=1)
+except SimplibsRegexError as error:
+    print(error.error_name)   # REGEX_REPEAT_MAX_LESS_THAN_MIN_ERROR
 ```
 
 ---
@@ -128,11 +122,20 @@ src/simplibs/regex/
 │                              Repeat, Group, Lookaround, Conditional)
 ├── elements/              ◄── Leaves of the tree (Literal, RawPattern, Anchor, AnyCharacter,
 │                              CharacterType, CharacterRange, CharacterClass, GroupReference, CharacterCode)
+├── exceptions/            ◄── SimplibsRegexError, the marker of every error
 ├── flags/                 ◄── The Flag enum (inline & compile-time regex flags)
 ├── presets/               ◄── Ready-made instances & factory functions over containers/elements 
 │                              (anchors, character_types, character_classes, literals, quantifiers, 
 │                              groups, lookaround, any_character)
 └── testing/               ◄── Test helper for pattern terms (assert_pattern) — imported explicitly
+```
+
+The root exports the classes, the presets and `SimplibsRegexError`. The test helper is imported from its folder:
+
+```python
+from simplibs.regex import Literal, DIGIT, RegexPattern      # everything you build with
+from simplibs.regex import SimplibsRegexError                # to catch the library's errors
+from simplibs.regex.testing import assert_pattern            # tests only
 ```
 
 ---
@@ -202,10 +205,9 @@ class Regex(ABC):
 
 ### `flags/` — Inline & compile-time flags
 
-`Flag` — `ASCII`, `IGNORECASE`, `LOCALE`, `MULTILINE`, `DOTALL`, `UNICODE`,
-`VERBOSE` — with the restrictions Python's `re` actually enforces (`LOCALE` unusable
-with `str` patterns, only `imsx` can be turned off in a scoped group) validated at
-construction time, not deferred to `re.compile()`.
+`Flag` — `ASCII`, `IGNORECASE`, `MULTILINE`, `DOTALL`, `UNICODE`, `VERBOSE` — with the
+restrictions of Python's `re` (only `imsx` can be turned off in a scoped group) checked
+when the group is built.
 
 ➡️ [README_REGEX_FLAGS](https://github.com/simplibs/simplibs-regex/blob/main/docs/README_REGEX_FLAGS.md)
 
@@ -252,6 +254,63 @@ def test_digit(subtests):
 
 ---
 
+## ⚠️ Exceptions
+
+The library raises structured [`simplibs.exception`](https://pypi.org/project/simplibs-exception/) cards. Every one is
+also a `SimplibsRegexError` and the built-in exception it wraps, and every error name starts with `REGEX_`.
+
+| Error name | Class | Also a |
+|---|---|---|
+| `REGEX_NODE_IMMUTABLE_ERROR` | `ParamError` | `AttributeError` |
+| `REGEX_COMPILER_INVALID_PATTERN_ERROR` | `ValidationError` | `re.error` (or the caught error) |
+| `REGEX_CONTAINER_NO_NODES_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_NODE_NOT_REGEX_ERROR` | `ParamError` | `TypeError` |
+| `REGEX_PARAM_NOT_IDENTIFIER_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CONDITIONAL_INVALID_ID_TYPE_ERROR` | `ParamError` | `TypeError` |
+| `REGEX_CONDITIONAL_INVALID_NUMERIC_ID_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_FLAGS_OFF_RESTRICTED_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_ASCII_UNICODE_CONFLICT_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_ATOMIC_AND_FLAGS_CONFLICT_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_ATOMIC_AND_NAME_CONFLICT_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_FLAGS_OVERLAP_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_FLAGS_REQUIRE_NON_CAPTURING_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_NAME_AND_FLAGS_CONFLICT_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_NAME_REQUIRES_CAPTURING_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_LOOKAROUND_VARIABLE_LENGTH_LOOKBEHIND_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_REPEAT_INNER_NOT_REPEATABLE_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_REPEAT_MAX_LESS_THAN_MIN_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_REPEAT_MIN_NEGATIVE_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_ANCHOR_REQUIRES_PYTHON_314_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CHARACTER_CLASS_EMPTY_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CHARACTER_CLASS_ITEM_NOT_ALLOWED_ERROR` | `ParamError` | `TypeError` |
+| `REGEX_CHARACTER_CLASS_MULTI_CHARACTER_LITERAL_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CHARACTER_CODE_INVALID_KIND_ERROR` | `ParamError` | `TypeError` |
+| `REGEX_CHARACTER_CODE_INVALID_NAMED_VALUE_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CHARACTER_CODE_INVALID_TYPE_ERROR` | `ParamError` | `TypeError` |
+| `REGEX_CHARACTER_CODE_OUT_OF_RANGE_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CHARACTER_CODE_UNKNOWN_NAME_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CHARACTER_RANGE_INVALID_BOUNDARY_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CHARACTER_RANGE_NO_STANDALONE_PATTERN_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_CHARACTER_RANGE_START_AFTER_END_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_REFERENCE_INVALID_IDENTIFIER_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_GROUP_REFERENCE_INVALID_TYPE_ERROR` | `ParamError` | `TypeError` |
+| `REGEX_GROUP_REFERENCE_NUMERIC_OUT_OF_RANGE_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_LITERAL_EMPTY_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_LITERAL_NOT_SINGLE_CHAR_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_RAW_PATTERN_EMPTY_ERROR` | `ParamError` | `ValueError` |
+| `REGEX_PARAM_INVALID_TYPE_ERROR` | `ParamError` | `TypeError` |
+
+➡️ [README_REGEX_EXCEPTIONS](https://github.com/simplibs/simplibs-regex/blob/main/docs/README_REGEX_EXCEPTIONS.md)
+
+---
+
+## 🔗 Related libraries
+
+* **[`simplibs-exception`](https://pypi.org/project/simplibs-exception/)** — builds the error cards raised here.
+* **[`simplibs-rules`](https://pypi.org/project/simplibs-rules/)** — the sister design: the same shape for validation rules.
+
+---
+
 ## ☯️ About simplibs
 
 All libraries in the **simplibs** (Simple Libraries) ecosystem share a common
@@ -292,5 +351,3 @@ community collaboration and welcome any feedback, bug reports, or feature ideas!
 This library is released under the **MIT License**. Build great things!
 
 ---
-
-[▲ Back to Top](#-simplibs-regex)

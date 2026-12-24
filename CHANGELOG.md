@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.0.0] - 2026-12-24
+
+The first stable release. It holds breaking changes: read **Changed** and **Removed** before upgrading from 0.4.x.
+
+### ✨ Added
+
+* `SimplibsRegexError` — a marker mixed into every error of the library, exported from `simplibs.regex`.
+* Immutability — a built node cannot be changed; an attempt raises `REGEX_NODE_IMMUTABLE_ERROR`.
+* `RegexPattern.findall` / `finditer` accept `pos` and `endpos`.
+* The `testing` extra: `pip install simplibs-regex[testing]`.
+* `docs/README_REGEX_EXCEPTIONS.md`, the list of all errors.
+
+### 🔄 Changed
+
+* **Breaking: all error names start with `REGEX_` and end with `_ERROR`** (`REPEAT_MIN_NEGATIVE` is now
+  `REGEX_REPEAT_MIN_NEGATIVE_ERROR`). These names changed in more than that:
+
+  | 0.4.x | 1.0.0 |
+  |---|---|
+  | `CHAR_CLASS_…` | `REGEX_CHARACTER_CLASS_…_ERROR` |
+  | `CHAR_CODE_…` | `REGEX_CHARACTER_CODE_…_ERROR` |
+  | `MULTI_CHAR_LITERAL_IN_CHAR_CLASS` | `REGEX_CHARACTER_CLASS_MULTI_CHARACTER_LITERAL_ERROR` |
+  | `FLAGS_OFF_RESTRICTED` | `REGEX_GROUP_FLAGS_OFF_RESTRICTED_ERROR` |
+  | `NO_NODES_ERROR` | `REGEX_CONTAINER_NO_NODES_ERROR` |
+  | `INVALID_PATTERN_ERROR` | `REGEX_COMPILER_INVALID_PATTERN_ERROR` |
+  | `VARIABLE_LENGTH_LOOKBEHIND` | `REGEX_LOOKAROUND_VARIABLE_LENGTH_LOOKBEHIND_ERROR` |
+
+* Errors of parameters are raised as `ParamError`; only an invalid compiled pattern stays a `ValidationError`.
+* `Group` accepts `flags_off` without `flags`, as Python's `re` does.
+* The runtime dependency is `simplibs-exception>=1.3.0`.
+
+### 🗑️ Removed
+
+* `Flag.LOCALE` and its errors (`re` refuses it for `str` patterns, so it could never be used).
+* The error of `flags_off` without `flags`.
+
+### 🐛 Fixed
+
+* A huge repeat count is reported as the invalid-pattern error instead of a bare `OverflowError`.
+* Examples in three error messages of `Group` now work as written.
+
+### 📋 Improved
+
+* The documentation is checked against the code; the main README has a table of all errors.
+* The tests verify which error is raised, not only its class.
+
+---
+
 ## [0.4.1] - 2026-11-17
 
 ### 📋 Improved
@@ -295,4 +343,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 * 🐛 **Fixed** — bug fixes
 * 📋 **Improved** — enhancements to existing features
 * ⚠️ **Deprecated** — deprecated functionality (not used yet in this project)
-* 🗑️ **Removed** — removed functionality (not used yet in this project)
+* 🗑️ **Removed** — removed functionality

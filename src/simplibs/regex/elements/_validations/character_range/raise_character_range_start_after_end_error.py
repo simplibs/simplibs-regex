@@ -1,14 +1,16 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_character_range_start_after_end_error(
     start: str,
     end: str,
-) -> None:
-    """Raise a structured ValidationError when start character comes after end character."""
-    raise ValidationError(
-        error_name="CHARACTER_RANGE_START_AFTER_END",
+) -> NoReturn:
+    """Raise a structured ParamError when start character comes after end character."""
+    raise ParamError(
+        error_name="REGEX_CHARACTER_RANGE_START_AFTER_END_ERROR",
         label="start/end",
         value=f"{start}-{end}",
         problem=(
@@ -20,7 +22,7 @@ def raise_character_range_start_after_end_error(
             "Swap the start and end characters so they form an ascending range.",
             f"Example: CharacterRange('{end}', '{start}')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

@@ -1,14 +1,12 @@
-from ...elements.Literal import Literal
+from typing import Final
+# Outers
+from ...elements import Literal
 
-BELL = Literal("\a")
-"""Regex expression matching a bell (alert) character.
+BELL: Final = Literal("\a")
+r"""Regex expression matching a bell (alert) character.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches the real bell character (`\\a`) exactly once — the character
-    itself, not a two-character escape text.
+Matches the real bell character (`\a`) exactly once — the character
+itself, not a two-character escape text.
 
 Example:
     BELL

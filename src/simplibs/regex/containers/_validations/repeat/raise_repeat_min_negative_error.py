@@ -1,13 +1,15 @@
 from typing import NoReturn
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_repeat_min_negative_error(
     min: int
 ) -> NoReturn:
-    """Raise a structured ValidationError when repetition min count is negative."""
-    raise ValidationError(
-        error_name="REPEAT_MIN_NEGATIVE",
+    """Raise a structured ParamError when repetition min count is negative."""
+    raise ParamError(
+        error_name="REGEX_REPEAT_MIN_NEGATIVE_ERROR",
         label="min",
         value=min,
         problem=(
@@ -19,7 +21,7 @@ def raise_repeat_min_negative_error(
             "Provide a non-negative integer for the `min` parameter.",
             "Example: Repeat(DIGIT, min=1)",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

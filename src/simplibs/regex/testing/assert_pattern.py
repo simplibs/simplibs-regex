@@ -2,9 +2,10 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from simplibs.exception.testing import maybe_subtest
 # Outers
+from .._validations import raise_param_invalid_type_error
 from ..base_class import Regex
-from ..compiler.RegexPattern import RegexPattern
-from ..flags.Flag import Flag
+from ..compiler import RegexPattern
+from ..flags import Flag
 
 
 def assert_pattern(
@@ -42,27 +43,24 @@ def assert_pattern(
         intro: Optional subtest-name prefix replacing the default `[expected_pattern]`.
 
     Raises:
-        TypeError: If `pattern_obj` is not a Regex, `matches`/`non_matches` is a bare str,
+        ParamError: (also a `TypeError` and `SimplibsRegexError`) if `pattern_obj` is not a Regex, `matches`/`non_matches` is a bare str,
             or `finds` is not a mapping.
         AssertionError: If the pattern string differs or any match or find check fails.
     """
 
     # 1. Parameter validation
     if not isinstance(pattern_obj, Regex):
-        raise TypeError(
-            f"assert_pattern() requires a Regex instance, got {pattern_obj!r} "
-            f"of type '{type(pattern_obj).__name__}'."
-        )
+        raise_param_invalid_type_error("pattern_obj", "a Regex instance", pattern_obj)
     for name, values in (("matches", matches), ("non_matches", non_matches)):
         if isinstance(values, str):
-            raise TypeError(
-                f"assert_pattern() '{name}' must be a list of strings, not a "
-                f"single str ({values!r}) — it would be iterated character by character."
+            raise_param_invalid_type_error(
+                name,
+                "a list or tuple of strings (a single str would be iterated character by character)",
+                values,
             )
     if finds is not None and not isinstance(finds, Mapping):
-        raise TypeError(
-            f"assert_pattern() 'finds' must be a mapping of text -> expected found substring "
-            f"(or None for 'nothing found'), got {finds!r} of type '{type(finds).__name__}'."
+        raise_param_invalid_type_error(
+            "finds", "a mapping of text -> expected found substring (or None for 'nothing found')", finds
         )
 
     # 2. Subtest name prefix
@@ -157,7 +155,8 @@ texts — those are checked in context with `finds` (section 8), and the
 string check covers the rest.
 
 ## 6. Fail-fast guards
-* `pattern_obj` must be a `Regex`, otherwise `TypeError`.
+* `pattern_obj` must be a `Regex`, otherwise the shared type card (`ParamError`,
+  also a `TypeError` and `SimplibsRegexError`).
 * `matches` / `non_matches` must not be a bare `str`. A single string
   would be iterated character by character and produce a test that
   looks valid but checks something else entirely, so it is rejected.

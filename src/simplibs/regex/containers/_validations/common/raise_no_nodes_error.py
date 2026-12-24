@@ -1,5 +1,7 @@
 from typing import NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_no_nodes_error(
@@ -14,7 +16,7 @@ def raise_no_nodes_error(
         ParamError: Always.
     """
     raise ParamError(
-        error_name="NO_NODES_ERROR",
+        error_name="REGEX_CONTAINER_NO_NODES_ERROR",
         label="nodes",
         expected="at least one Regex node",
         value=None,
@@ -26,7 +28,7 @@ def raise_no_nodes_error(
             f"Provide one or more Regex nodes when instantiating {caller_name}().",
             f"Example: {caller_name}(Literal('a'), Literal('b'))",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

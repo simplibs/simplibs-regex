@@ -1,15 +1,12 @@
+from typing import Final
 # Outers
-from ...elements.CharacterType import CharacterType, CharacterTypeKind
+from ...elements import CharacterType, CharacterTypeKind
 
 
-NON_WORD_CHARACTER = CharacterType(CharacterTypeKind.NON_WORD_CHARACTER)
-"""Regex expression matching any character that is not a word character.
+NON_WORD_CHARACTER: Final = CharacterType(CharacterTypeKind.NON_WORD_CHARACTER)
+r"""Regex expression matching any character that is not a word character.
 
-Init Params:
-    (no parameters)
-
-Pattern:
-    Matches any non-word character (`\\W`).
+Matches any non-word character (`\W`).
 
 Example:
     NON_WORD_CHARACTER

@@ -1,16 +1,18 @@
 # Outers
 from ...base_class import Regex
-from ...containers.Lookaround import Lookaround, LookaroundDirection
+from ...containers import Lookaround, LookaroundDirection
 
 
 def NEGATIVE_LOOKBEHIND(inner: Regex) -> Lookaround:
     """Build a regex expression matching a negative lookbehind assertion.
 
-    Init Params:
-        inner (Regex): The inner regex expression that must NOT precede the current position (must have a fixed length).
+    A zero-width negative lookbehind assertion (`(?<!...)`).
 
-    Pattern:
-        A zero-width negative lookbehind assertion (`(?<!...)`).
+    Args:
+        inner: The inner regex expression that must NOT precede the current position (must have a fixed length).
+
+    Returns:
+        A `Lookaround` node.
 
     Example:
         pattern = Sequence(NEGATIVE_LOOKBEHIND(Literal("foo")), Literal("bar"))

@@ -1,19 +1,21 @@
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.elements.enums import CharacterCodeKind
 from simplibs.regex.elements._validations import raise_character_code_invalid_type_error
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_character_code_invalid_type_error_contract(subtests) -> None:
+def test_raise_character_code_invalid_type_error_contract(subtests: Any) -> None:
     kind = CharacterCodeKind.HEX
     invalid_value = True
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_character_code_invalid_type_error,
         invalid_params=(kind, invalid_value),
-        exception_type=ValidationError,
-        error_name="CHAR_CODE_INVALID_TYPE",
+        exception_type=ParamError,
+        error_name="REGEX_CHARACTER_CODE_INVALID_TYPE_ERROR",
         label="value",
         value=invalid_value,
         problem=(
@@ -25,6 +27,7 @@ def test_raise_character_code_invalid_type_error_contract(subtests) -> None:
             "Provide an integer value instead of a boolean or other type.",
             "Example: CharacterCode(CharacterCodeKind.HEX, 0x41)",
         ),
-        exception=TypeError,
+        exception=(SimplibsRegexError, TypeError),
         verbose=False,
     )
+    assert isinstance(exc, TypeError)

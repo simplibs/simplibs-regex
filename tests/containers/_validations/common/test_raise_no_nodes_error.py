@@ -1,3 +1,5 @@
+from typing import Any
+
 import pytest
 
 from simplibs.exception import ParamError
@@ -5,6 +7,7 @@ from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.containers._validations import (
     raise_no_nodes_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
 @pytest.mark.parametrize(
@@ -15,18 +18,16 @@ from simplibs.regex.containers._validations import (
     ],
 )
 def test_raise_no_nodes_error_contract(
-    subtests,
-    caller_name,
+    subtests: Any,
+    caller_name: str,
 ) -> None:
-    """Verify that raise_no_nodes_error raises ParamError
-    wrapping ValueError when a container is instantiated without nodes."""
 
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_no_nodes_error,
         invalid_params=(caller_name,),
         exception_type=ParamError,
-        error_name="NO_NODES_ERROR",
+        error_name="REGEX_CONTAINER_NO_NODES_ERROR",
         label="nodes",
         expected="at least one Regex node",
         value=None,
@@ -38,6 +39,7 @@ def test_raise_no_nodes_error_contract(
             f"Provide one or more Regex nodes when instantiating {caller_name}().",
             f"Example: {caller_name}(Literal('a'), Literal('b'))",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

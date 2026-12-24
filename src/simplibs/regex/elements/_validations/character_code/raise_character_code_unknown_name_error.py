@@ -1,5 +1,7 @@
 from typing import Any, NoReturn
 from simplibs.exception import ParamError
+# Outers
+from ....exceptions import SimplibsRegexError
 
 
 def raise_character_code_unknown_name_error(
@@ -15,7 +17,7 @@ def raise_character_code_unknown_name_error(
         ParamError: Always.
     """
     raise ParamError(
-        error_name="CHARACTER_CODE_UNKNOWN_NAME_ERROR",
+        error_name="REGEX_CHARACTER_CODE_UNKNOWN_NAME_ERROR",
         label="value",
         expected="an official Unicode character name that denotes exactly one character",
         value=value,
@@ -27,7 +29,7 @@ def raise_character_code_unknown_name_error(
             "Check the spelling of the name.",
             "Example: CharacterCode(CharacterCodeKind.NAMED, 'BULLET') or 'LATIN SMALL LETTER A'",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
     )
 
 

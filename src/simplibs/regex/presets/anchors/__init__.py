@@ -12,7 +12,7 @@ _DESIGN_NOTES = """
 ## Purpose
 Provides zero-width position assertion presets (`START`, `END`, `WORD_BOUNDARY`, etc.) built on top of the underlying `Anchor` element.
 
-## Components Registry
+## Internal Components Registry
 
 | Component             | Type   | Description                                           |
 | :-------------------- | :----- | :---------------------------------------------------- |

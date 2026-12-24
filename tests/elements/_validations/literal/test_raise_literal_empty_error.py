@@ -1,17 +1,18 @@
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.elements._validations import raise_literal_empty_error
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_literal_empty_error_contract(subtests) -> None:
-    """Verify that raise_literal_empty_error raises ValidationError wrapping ValueError."""
-    assert_exception_function(
+def test_raise_literal_empty_error_contract(subtests: Any) -> None:
+    exc = assert_exception_function(
         subtests,
         raise_literal_empty_error,
         invalid_params=(),
-        exception_type=ValidationError,
-        error_name="LITERAL_EMPTY",
+        exception_type=ParamError,
+        error_name="REGEX_LITERAL_EMPTY_ERROR",
         label="text",
         value="",
         problem=(
@@ -23,6 +24,7 @@ def test_raise_literal_empty_error_contract(subtests) -> None:
             "Provide a non-empty string for the Literal element.",
             "Example: Literal('text')",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

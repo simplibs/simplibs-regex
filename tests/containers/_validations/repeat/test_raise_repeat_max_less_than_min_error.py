@@ -1,9 +1,12 @@
+from typing import Any
+
 import pytest
-from simplibs.exception import ValidationError
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.containers._validations import (
     raise_repeat_max_less_than_min_error,
 )
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
 @pytest.mark.parametrize(
@@ -15,17 +18,16 @@ from simplibs.regex.containers._validations import (
     ],
 )
 def test_raise_repeat_max_less_than_min_error_contract(
-    subtests,
-    min_val,
-    max_val,
+    subtests: Any,
+    min_val: int,
+    max_val: int,
 ) -> None:
-    """Verify that raise_repeat_max_less_than_min_error raises ValidationError wrapping ValueError."""
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_repeat_max_less_than_min_error,
         invalid_params=(min_val, max_val),
-        exception_type=ValidationError,
-        error_name="REPEAT_MAX_LESS_THAN_MIN",
+        exception_type=ParamError,
+        error_name="REGEX_REPEAT_MAX_LESS_THAN_MIN_ERROR",
         label="max",
         value=max_val,
         problem=(
@@ -37,6 +39,7 @@ def test_raise_repeat_max_less_than_min_error_contract(
             f"Ensure `max` is greater than or equal to {min_val}, or omit `max` for unbounded repetition.",
             f"Example: Repeat(DIGIT, min={min_val}, max={min_val + 2})",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

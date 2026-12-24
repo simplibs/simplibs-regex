@@ -1,21 +1,23 @@
-import pytest
-from simplibs.exception import ValidationError
+from typing import Any
+
+from simplibs.exception import ParamError
 from simplibs.exception.testing import assert_exception_function
 from simplibs.regex.elements.enums import CharacterCodeKind
 from simplibs.regex.elements._validations import raise_character_code_out_of_range_error
+from simplibs.regex.exceptions import SimplibsRegexError
 
 
-def test_raise_character_code_out_of_range_error_contract(subtests) -> None:
+def test_raise_character_code_out_of_range_error_contract(subtests: Any) -> None:
     kind = CharacterCodeKind.HEX
     invalid_value = 300
     low, high = 0x00, 0xFF
 
-    assert_exception_function(
+    exc = assert_exception_function(
         subtests,
         raise_character_code_out_of_range_error,
         invalid_params=(kind, invalid_value, low, high),
-        exception_type=ValidationError,
-        error_name="CHAR_CODE_OUT_OF_RANGE",
+        exception_type=ParamError,
+        error_name="REGEX_CHARACTER_CODE_OUT_OF_RANGE_ERROR",
         label="value",
         value=invalid_value,
         problem=(
@@ -27,6 +29,7 @@ def test_raise_character_code_out_of_range_error_contract(subtests) -> None:
             f"Provide a value that fits within the valid range for {kind.name}.",
             f"Example: CharacterCode(CharacterCodeKind.{kind.name}, {low})",
         ),
-        exception=ValueError,
+        exception=(SimplibsRegexError, ValueError),
         verbose=False,
     )
+    assert isinstance(exc, ValueError)

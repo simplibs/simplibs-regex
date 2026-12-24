@@ -11,7 +11,7 @@ _DESIGN_NOTES = """
 Test helpers for code built on `simplibs-regex`: its own presets and
 libraries such as `simplibs-patterns`.
 
-## Components Registry
+## Internal Components Registry
 
 | Component        | Type     | Description                                                              |
 | :--------------- | :------- | :----------------------------------------------------------------------- |
