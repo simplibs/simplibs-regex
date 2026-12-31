@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.0.1] - 2026-12-31
+
+A maintenance release. The behaviour of the library is the same as in 1.0.0.
+
+### 🐛 Fixed
+
+* The test suite reaches the required 100 % coverage on Python 3.14 again: the version guard of
+  `AnchorKind.END_STRING_PY314` is now tested on every supported version.
+
+---
+
 ## [1.0.0] - 2026-12-24
 
 The first stable release. It holds breaking changes: read **Changed** and **Removed** before upgrading from 0.4.x.

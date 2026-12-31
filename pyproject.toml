@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "simplibs-regex"
-version = "1.0.0"
+version = "1.0.1"
 description = "Lightweight, immutable regular expression helper library with composable pattern utilities for the simplibs ecosystem."
 readme = "README.md"
 license = "MIT"

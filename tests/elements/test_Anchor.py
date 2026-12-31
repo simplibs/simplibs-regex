@@ -96,3 +96,15 @@ def test_anchor_end_string_py314_rejected_on_older_python() -> None:
     with pytest.raises(ParamError) as error:
         Anchor(AnchorKind.END_STRING_PY314)
     assert error.value.error_name == "REGEX_ANCHOR_REQUIRES_PYTHON_314_ERROR"
+
+
+# Simulates an interpreter older than the guard requires, so the rejection
+# branch of `Anchor` is executed (and covered) on every Python version,
+# 3.14+ included.
+def test_anchor_end_string_py314_guard(monkeypatch: pytest.MonkeyPatch) -> None:
+    # `sys.modules`, because the class `Anchor` shadows its module's name.
+    monkeypatch.setattr(sys.modules[Anchor.__module__], "_PY314", (sys.maxsize,))
+
+    with pytest.raises(ParamError) as error:
+        Anchor(AnchorKind.END_STRING_PY314)
+    assert error.value.error_name == "REGEX_ANCHOR_REQUIRES_PYTHON_314_ERROR"
